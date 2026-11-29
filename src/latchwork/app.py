@@ -1498,10 +1498,14 @@ class App:
 TRANSLOCATED = (
     "Latchwork is running from a temporary read-only copy, so it can't find its palette or "
     "save settings. macOS does this with downloaded apps that aren't signed.\n\n"
-    "To fix it once, open Terminal and type this, with a space at the end:\n\n"
+    "To fix it once:\n\n"
+    "1. Move the Latchwork folder out of Downloads, for example into your home folder or "
+    "Applications.\n\n"
+    "2. Open Terminal and type this, with a space at the end (don't press Return yet):\n\n"
     "xattr -dr com.apple.quarantine\n\n"
-    "Then drag the Latchwork folder onto the Terminal window, press Return and open Latchwork "
-    "again.")
+    "3. Drag the Latchwork folder onto the Terminal window, so its location follows the "
+    "command. Now press Return.\n\n"
+    "4. Open Latchwork again.")
 
 
 def main():
