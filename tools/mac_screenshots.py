@@ -44,10 +44,14 @@ def shoot(name):
     root.update_idletasks()
     root.update()
     path = os.path.join(OUT, name + ".png")
-    try:
-        subprocess.run(["screencapture", "-x", path], check=False)
-    except OSError as e:       # not on a Mac: the rest still runs (for trying the script)
-        print("no screenshot:", e)
+    print("capturing", name, flush=True)
+    try:   # may wait for a screen-recording permission nobody can grant: don't hang the job
+        r = subprocess.run(["screencapture", "-x", path], timeout=20, capture_output=True,
+                           text=True)
+        print("screencapture exit", r.returncode, r.stderr.strip(), "| file",
+              os.path.getsize(path) if os.path.exists(path) else "none", flush=True)
+    except (OSError, subprocess.SubprocessError) as e:   # not on a Mac, or it hung
+        print("no screenshot:", e, flush=True)
     print("shot", name, "| window", root.winfo_width(), root.winfo_height(), "at",
           root.winfo_rootx(), root.winfo_rooty(), "| contents want", root.winfo_reqwidth(),
           root.winfo_reqheight(), flush=True)
@@ -73,6 +77,18 @@ for name in ("TkDefaultFont", "TkHeadingFont", "TkFixedFont"):
 f = tkfont.Font(font=widgets.UI_FONT)
 print("UI_FONT", f.actual(), "| linespace", f.metrics("linespace"), "| 'Better match'",
       f.measure("Better match"), "px", flush=True)
+# Does tk scaling reach fonts here? Compare point sizes with pixel sizes (negative).
+for spec in ((widgets.UI_FAMILY, 10), (widgets.UI_FAMILY, -10), (widgets.UI_FAMILY, -13),
+             ("TkDefaultFont",), (".AppleSystemUIFont", 13), (".AppleSystemUIFont", -13)):
+    g = tkfont.Font(font=spec) if len(spec) > 1 else tkfont.nametofont(spec[0])
+    print("measure %-28r linespace %2d  'Better match' %3d px" % (
+        spec, g.metrics("linespace"), g.measure("Better match")), flush=True)
+for scaling in (1.0, 2.0):
+    root.tk.call("tk", "scaling", scaling)
+    g = tkfont.Font(family=widgets.UI_FAMILY, size=10)
+    print("with tk scaling %.1f: 10 pt is 'Better match' %d px" % (scaling,
+                                                                   g.measure("Better match")))
+root.tk.call("tk", "scaling", widgets.WINDOWS_SCALING)
 
 steps = [
     (2500, lambda: shoot("1-main-1300x820")),
