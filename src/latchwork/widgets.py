@@ -2,6 +2,8 @@
 import datetime
 import math
 import os
+import subprocess
+import sys
 import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import filedialog, messagebox, ttk
@@ -15,9 +17,54 @@ C_MAX = 200.0           # GIMP's LCh chroma slider range
 
 BG = "#ECECEC"          # window background
 PANEL_BG = "#F7F7F7"
-UI_FONT = ("Segoe UI", 10)
-SMALL_FONT = ("Segoe UI", 9)   # hints, notes, secondary text
-VALUE_FONT = ("Consolas", 11)
+
+# The layout is made for Segoe UI. A system without it would get Tk's fallback, which on Linux
+# is DejaVu Sans, about 15% wider: buttons and captions no longer fit. So pick a font of about
+# Segoe UI's width that is installed (fontconfig, which Tk on Linux uses, lists them).
+LINUX_UI = ("Ubuntu Sans", "Ubuntu", "Noto Sans", "Cantarell", "Liberation Sans")
+LINUX_MONO = ("Ubuntu Mono", "Noto Sans Mono", "Liberation Mono")
+
+
+def installed_families():
+    """Font families fontconfig knows (Linux), or an empty set."""
+    try:
+        out = subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True,
+                             timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    return {name.strip() for line in out.splitlines() for name in line.split(",")}
+
+
+def font_families(platform=None, installed=None):
+    """(UI family, monospaced family, symbol family) for this system. macOS keeps the names
+    Tk is given today (its fallback) until the layout has been checked on a Mac."""
+    platform = platform or sys.platform
+    if platform == "win32" or platform == "darwin":
+        return "Segoe UI", "Consolas", "Segoe UI Symbol"
+    installed = installed_families() if installed is None else installed
+    ui = next((f for f in LINUX_UI if f in installed), "DejaVu Sans")
+    mono = next((f for f in LINUX_MONO if f in installed), "DejaVu Sans Mono")
+    return ui, mono, ui
+
+
+UI_FAMILY, MONO_FAMILY, SYMBOL_FAMILY = font_families()
+
+
+def use_ui_fonts(root):
+    """Tk's own named fonts (ttk buttons, tabs, tables, menus, entries) as on Windows: the UI
+    family at 9, not bold. Linux's defaults are 10, headings and captions bold. Windows already
+    has these; macOS is left alone until checked."""
+    if sys.platform in ("win32", "darwin"):
+        return
+    for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont", "TkCaptionFont",
+                 "TkSmallCaptionFont", "TkIconFont", "TkTooltipFont"):
+        tkfont.nametofont(name, root=root).configure(family=UI_FAMILY, size=9, weight="normal")
+    tkfont.nametofont("TkFixedFont", root=root).configure(family=MONO_FAMILY, size=10)
+    # table headings get a little room at the sides, as on Windows ("Count" met "Yarn")
+    ttk.Style(root).configure("Treeview.Heading", padding=(4, 1))
+UI_FONT = (UI_FAMILY, 10)
+SMALL_FONT = (UI_FAMILY, 9)   # hints, notes, secondary text
+VALUE_FONT = (MONO_FAMILY, 11)
 NOTE_GREY, NOTE_RED = "#777", "#C62828"
 
 
@@ -131,7 +178,7 @@ class Tooltip:
         box.columnconfigure(1, weight=1)   # a long title widens the text, not the swatches
         head = None
         if title:
-            head = tk.Label(box, text=title, font=("Segoe UI", 9, "bold"), bg=self.BG,
+            head = tk.Label(box, text=title, font=(UI_FAMILY, 9, "bold"), bg=self.BG,
                             anchor="w", justify="left")
             head.grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 3))
         for r, (swatches, text) in enumerate(rows, start=1):
@@ -140,7 +187,7 @@ class Tooltip:
             for hx in swatches:
                 tk.Frame(sw, bg=hx, width=14, height=12, highlightthickness=1,
                          highlightbackground="#888").pack(side="left", padx=(0, 2))
-            tk.Label(box, text=text, font=("Segoe UI", 9), bg=self.BG, anchor="w",
+            tk.Label(box, text=text, font=(UI_FAMILY, 9), bg=self.BG, anchor="w",
                      justify="left").grid(row=r, column=1, sticky="w")
         tip.update_idletasks()
         self._title_h = (head.winfo_reqheight() + 3 if head else 0) + 14   # + box padding
@@ -313,11 +360,11 @@ class StatCard(tk.Frame):
         super().__init__(parent, bg=PANEL_BG, bd=1, relief="solid", padx=14, pady=5,
                          width=width, height=92)
         self.pack_propagate(False)
-        tk.Label(self, text=caption, font=("Segoe UI", 9), bg=PANEL_BG, fg="#666",
+        tk.Label(self, text=caption, font=(UI_FAMILY, 9), bg=PANEL_BG, fg="#666",
                  anchor="w").pack(fill="x")
-        self.value = tk.Label(self, font=("Segoe UI", 18, "bold"), bg=PANEL_BG, anchor="w")
+        self.value = tk.Label(self, font=(UI_FAMILY, 18, "bold"), bg=PANEL_BG, anchor="w")
         self.value.pack(fill="x")
-        self.note = tk.Label(self, font=("Segoe UI", 9), bg=PANEL_BG, fg="#555", anchor="w")
+        self.note = tk.Label(self, font=(UI_FAMILY, 9), bg=PANEL_BG, fg="#555", anchor="w")
         self.note.pack(fill="x")
 
     def set(self, value, note="", color="#222222"):
@@ -391,7 +438,7 @@ class ColorPanel(tk.Frame):
         self._resize_job = None
         self.columnconfigure(1, weight=1)
         for row, name in enumerate("RGBLCh"):
-            tk.Label(self, text=name, font=("Segoe UI", 10, "bold"), bg=PANEL_BG, width=2,
+            tk.Label(self, text=name, font=(UI_FAMILY, 10, "bold"), bg=PANEL_BG, width=2,
                      anchor="w").grid(row=row, column=0, sticky="w")
             bar = tk.Canvas(self, width=bar_w, height=BAR_H + MARK_H, bg=PANEL_BG,
                             highlightthickness=0)
@@ -400,7 +447,7 @@ class ColorPanel(tk.Frame):
                            relief="sunken", bd=1, padx=4)
             val.grid(row=row, column=2, sticky="e")
             if deltas or delta_space:
-                d = tk.Label(self, font=("Consolas", 10), bg=PANEL_BG, width=6, anchor="e",
+                d = tk.Label(self, font=(MONO_FAMILY, 10), bg=PANEL_BG, width=6, anchor="e",
                              padx=3)
                 d.grid(row=row, column=3, sticky="e", padx=(6, 0))
                 if deltas:
@@ -416,13 +463,13 @@ class ColorPanel(tk.Frame):
             tk.Label(html, text="HTML notation", font=UI_FONT, bg=PANEL_BG).grid(row=0, column=0)
         else:
             required_label(html, "HTML notation", PANEL_BG).grid(row=0, column=0)
-        self.entry = ttk.Entry(html, textvariable=hex_var, font=("Consolas", 12), width=9,
+        self.entry = ttk.Entry(html, textvariable=hex_var, font=(MONO_FAMILY, 12), width=9,
                                state="normal" if editable else "readonly")
         self.entry.grid(row=0, column=1, padx=8)
         if on_copy:
             ttk.Button(html, text="Copy", width=6, command=on_copy).grid(row=0, column=2)
         # width=1: the message uses the room that's there and never widens the panel
-        self.status = tk.Label(html, text="", font=("Segoe UI", 9), bg=PANEL_BG, fg="#B00020",
+        self.status = tk.Label(html, text="", font=(UI_FAMILY, 9), bg=PANEL_BG, fg="#B00020",
                                width=1, anchor="w")
         self.status.grid(row=0, column=3, sticky="ew", padx=4)
         self.note = None

@@ -4,8 +4,8 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from . import plan as pl
-from .widgets import (BG, SMALL_FONT, UI_FONT, FitColumn, ProjectList, Tooltip, TreeSort,
-                      free_name, names, swatch_image, vscroll)
+from .widgets import (BG, SMALL_FONT, UI_FAMILY, UI_FONT, FitColumn, ProjectList, Tooltip,
+                      TreeSort, free_name, names, swatch_image, vscroll)
 
 HEADING = "Shared yarn list"
 
@@ -54,7 +54,7 @@ class SharedListDialog(tk.Toplevel):
         # one line each (width=1: long text is cut rather than widening the window)
         self.details = tk.Label(self, bg=BG, font=SMALL_FONT, fg="#555", anchor="w", width=1)
         self.details.pack(side="bottom", fill="x")
-        self.summary = tk.Label(self, bg=BG, font=("Segoe UI", 10, "bold"), anchor="w", width=1)
+        self.summary = tk.Label(self, bg=BG, font=(UI_FAMILY, 10, "bold"), anchor="w", width=1)
         self.summary.pack(side="bottom", fill="x", pady=(8, 0))
 
         body = tk.Frame(self, bg=BG)

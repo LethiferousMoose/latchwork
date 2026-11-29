@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from latchwork.widgets import free_name  # noqa: E402
+from latchwork.widgets import font_families, free_name  # noqa: E402
 
 
 class FreeNameTest(unittest.TestCase):
@@ -22,6 +22,20 @@ class FreeNameTest(unittest.TestCase):
             touch("palette-yarns.brands.csv")
             brands = lambda p: [p[:-4] + ".brands.csv"]
             self.assertEqual(free_name(d, "palette-yarns.csv", brands), "palette-yarns (1).csv")
+
+
+class FontFamiliesTest(unittest.TestCase):
+    def test_font_families(self):
+        windows = ("Segoe UI", "Consolas", "Segoe UI Symbol")
+        self.assertEqual(font_families("win32"), windows)
+        self.assertEqual(font_families("darwin"), windows)      # unchanged until checked
+        # Linux: the first installed of the narrower fonts, DejaVu (Tk's fallback) last
+        ubuntu = {"DejaVu Sans", "DejaVu Sans Mono", "Ubuntu", "Ubuntu Sans", "Ubuntu Mono"}
+        self.assertEqual(font_families("linux", ubuntu), ("Ubuntu Sans", "Ubuntu Mono", "Ubuntu Sans"))
+        self.assertEqual(font_families("linux", {"Cantarell", "Liberation Mono"}),
+                         ("Cantarell", "Liberation Mono", "Cantarell"))
+        self.assertEqual(font_families("linux", set()),
+                         ("DejaVu Sans", "DejaVu Sans Mono", "DejaVu Sans"))
 
 
 if __name__ == "__main__":

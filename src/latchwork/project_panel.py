@@ -12,7 +12,7 @@ from . import photos
 from . import plan as pl
 from .palette import label as yarn_label
 from .colormath import gray_for_lightness, lightness, parse_hex, to_hex
-from .widgets import BG, UI_FONT, Tooltip, TreeSort, swatch_image, tip
+from .widgets import BG, UI_FAMILY, UI_FONT, Tooltip, TreeSort, swatch_image, tip
 
 IMG_W, IMG_H = 400, 250
 TRANSPARENT_SHOW = "#F7F7F7"
@@ -77,7 +77,7 @@ class ProjectPanel(tk.Frame):
 
         # ----- shown when no project is open -----
         self.welcome = tk.Frame(self, bg=BG, width=IMG_W + 30)
-        tk.Label(self.welcome, text="No project open", font=("Segoe UI", 16, "bold"),
+        tk.Label(self.welcome, text="No project open", font=(UI_FAMILY, 16, "bold"),
                  bg=BG).pack(anchor="w")
         tk.Label(self.welcome, bg=BG, fg="#555", justify="left", wraplength=IMG_W,
                  font=UI_FONT, text="Start a rug from a pixel-art image (PNG, GIF or BMP), or open a "
@@ -90,13 +90,13 @@ class ProjectPanel(tk.Frame):
                 ("Open project...", "Ctrl+O", app.open_project))):
             ttk.Button(start, text=text, width=28, command=cmd).grid(
                 row=row, column=0, sticky="ew", ipady=3, pady=3)
-            tk.Label(start, text=keys, font=("Segoe UI", 9), bg=BG, fg="#888").grid(
+            tk.Label(start, text=keys, font=(UI_FAMILY, 9), bg=BG, fg="#888").grid(
                 row=row, column=1, sticky="w", padx=(10, 0))
 
         # ----- shown when a project is open -----
         self.content = tk.Frame(self, bg=BG)
         c = self.content
-        self.subtitle = tk.Label(c, font=("Segoe UI", 9), bg=BG, fg="#555", anchor="w",
+        self.subtitle = tk.Label(c, font=(UI_FAMILY, 9), bg=BG, fg="#555", anchor="w",
                                  justify="left")
         self.subtitle.pack(fill="x")
 
@@ -115,7 +115,7 @@ class ProjectPanel(tk.Frame):
             "like a photo layer behind the picture. Yarns without a photo stay\n"
             "flat; so does everything in grayscale, and the colors that\n"
             "Highlight fades or Mark unassigned stripes.")
-        larger = tk.Label(views, text="View larger", font=("Segoe UI", 9, "underline"), bg=BG,
+        larger = tk.Label(views, text="View larger", font=(UI_FAMILY, 9, "underline"), bg=BG,
                           fg="#1565C0", cursor="hand2")
         larger.pack(side="right", padx=(0, 4))
         larger.bind("<Button-1>", lambda e: self.open_large())
@@ -148,7 +148,7 @@ class ProjectPanel(tk.Frame):
         # Bottom parts are packed first so a short window squeezes the table, never the buttons.
         btns = tk.Frame(tab, bg=BG)
         btns.pack(side="bottom", fill="x", pady=(6, 0))
-        self.progress = tk.Label(btns, font=("Segoe UI", 10, "bold"), bg=BG)
+        self.progress = tk.Label(btns, font=(UI_FAMILY, 10, "bold"), bg=BG)
         self.progress.pack(side="right")
         info = tk.Frame(tab, bg=BG)
         info.pack(side="bottom", fill="x", pady=(8, 0))
@@ -157,10 +157,10 @@ class ProjectPanel(tk.Frame):
         self.info_swatch.pack(side="left", padx=(2, 10))
         text = tk.Frame(info, bg=BG)
         text.pack(side="left", fill="x", expand=True)
-        self.info_title = tk.Label(text, font=("Segoe UI", 10, "bold"), bg=BG, anchor="w")
+        self.info_title = tk.Label(text, font=(UI_FAMILY, 10, "bold"), bg=BG, anchor="w")
         self.info_title.pack(fill="x")
         # always two lines high, so the list above doesn't jump as the text changes
-        self.info_sub = tk.Label(text, font=("Segoe UI", 9), bg=BG, fg="#666", anchor="nw",
+        self.info_sub = tk.Label(text, font=(UI_FAMILY, 9), bg=BG, fg="#666", anchor="nw",
                                  justify="left", wraplength=IMG_W - 70, height=2)
         self.info_sub.pack(fill="x")
 
@@ -192,14 +192,14 @@ class ProjectPanel(tk.Frame):
         # Same shape as the Colors tab: table on top, details below. Exports live in the File
         # menu (Ctrl+E for the pattern).
         tk.Label(tab, text="Export the pattern, yarn list or preview from the File menu "
-                           "(Ctrl+E = pattern).", font=("Segoe UI", 8), bg=BG, fg="#888",
+                           "(Ctrl+E = pattern).", font=(UI_FAMILY, 8), bg=BG, fg="#888",
                  anchor="w").pack(side="bottom", fill="x", pady=(6, 0))
         lower = tk.Frame(tab, bg=BG)
         lower.pack(side="bottom", fill="x")
-        self.totals = tk.Label(lower, font=("Segoe UI", 10, "bold"), bg=BG, anchor="w",
+        self.totals = tk.Label(lower, font=(UI_FAMILY, 10, "bold"), bg=BG, anchor="w",
                                justify="left")
         self.totals.pack(fill="x", pady=(6, 0))
-        self.notes = tk.Label(lower, font=("Segoe UI", 9), bg=BG, fg="#555", anchor="w",
+        self.notes = tk.Label(lower, font=(UI_FAMILY, 9), bg=BG, fg="#555", anchor="w",
                               justify="left", wraplength=IMG_W)
         self.notes.pack(fill="x")
         sizes = tk.Frame(lower, bg=BG)
@@ -208,14 +208,14 @@ class ProjectPanel(tk.Frame):
         for row, key in enumerate(("Finished size", "Canvas to cut")):
             tk.Label(sizes, text=key, font=UI_FONT, bg=BG, fg="#555").grid(row=row, column=0,
                                                                           sticky="w")
-            v = tk.Label(sizes, font=("Segoe UI", 10, "bold"), bg=BG)
+            v = tk.Label(sizes, font=(UI_FAMILY, 10, "bold"), bg=BG)
             v.grid(row=row, column=1, sticky="w", padx=10)
             self.size_vals[key] = v
         note = tk.Frame(sizes, bg=BG)
         note.grid(row=2, column=0, columnspan=2, sticky="w")
-        self.canvas_note = tk.Label(note, font=("Segoe UI", 8), bg=BG, fg="#888", justify="left")
+        self.canvas_note = tk.Label(note, font=(UI_FAMILY, 8), bg=BG, fg="#888", justify="left")
         self.canvas_note.pack(side="left")
-        link = tk.Label(note, text="Change…", font=("Segoe UI", 8, "underline"), bg=BG,
+        link = tk.Label(note, text="Change…", font=(UI_FAMILY, 8, "underline"), bg=BG,
                         fg="#1565C0", cursor="hand2")
         link.pack(side="left", padx=(6, 0))
         link.bind("<Button-1>", lambda e: self.edit_canvas())
@@ -229,7 +229,7 @@ class ProjectPanel(tk.Frame):
         sp.bind("<Return>", lambda e: self.on_spare())
         sp.bind("<FocusOut>", lambda e: self.on_spare())
         tk.Label(spare, text="%   added to every count before packs and pieces",
-                 font=("Segoe UI", 9), bg=BG, fg="#666").pack(side="left")
+                 font=(UI_FAMILY, 9), bg=BG, fg="#666").pack(side="left")
 
         body = tk.Frame(tab, bg=BG)
         body.pack(side="top", fill="both", expand=True)
@@ -862,7 +862,7 @@ class CanvasDialog(tk.Toplevel):
             entries.append(ttk.Entry(self, textvariable=v, width=7))
             entries[-1].grid(row=row, column=1, sticky="w", padx=8)
             # the hint doubles as the error line: it turns red with what's wrong
-            self.hints[key] = tk.Label(self, text=hint, font=("Segoe UI", 9), bg=BG, fg="#777")
+            self.hints[key] = tk.Label(self, text=hint, font=(UI_FAMILY, 9), bg=BG, fg="#777")
             self.hints[key].grid(row=row, column=2, sticky="w")
             v.trace_add("write", lambda *_: self.update_view())
             self.vars[key] = v

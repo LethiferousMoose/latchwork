@@ -382,6 +382,13 @@ default size is used.
 - Help > About shows the version (without the `+g<commit>` part) and the build line ("Built
   Nov 25, 2026 from abc1234", or "From source, commit abc1234 with local changes"), Python and
   Tk versions (for bug reports), the repository link and the license.
+- Fonts (`widgets.font_families`, `use_ui_fonts`): the layout is made for Segoe UI, so the font
+  names live in one place instead of in every widget. On Linux Tk would fall back to DejaVu
+  Sans, about 15% wider, and its own fonts (ttk buttons, tables, menus) are 10 pt with bold
+  headings, so buttons and captions overflowed. There the first installed of Ubuntu Sans,
+  Ubuntu, Noto Sans, Cantarell and Liberation Sans is used (fontconfig's `fc-list`), and Tk's
+  named fonts are set to it at 9 pt as on Windows. macOS keeps Tk's fallback until checked
+  on a Mac.
 
 ## Future possibilities
 

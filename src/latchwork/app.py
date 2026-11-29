@@ -22,8 +22,8 @@ from .palette_window import PaletteWindow
 from .project import EXTENSION, MANY_COLORS, Project
 from .project_panel import ProjectPanel
 from .settings import DATA_DIR, DEFAULT_PALETTE, read_settings, translocated, write_settings
-from .widgets import (BG, UI_FONT, ColorPanel, FitText, StatCard, Tooltip,
-                      describe_delta_L, free_name)
+from .widgets import (BG, SYMBOL_FAMILY, UI_FAMILY, UI_FONT, ColorPanel, FitText, StatCard,
+                      Tooltip, describe_delta_L, free_name, use_ui_fonts)
 
 COMPARE_BAR_W = 140   # channel bars in the comparison at least; they grow with the window
 
@@ -108,7 +108,7 @@ def remembered_palette():
 
 NEIGHBORS = 4          # yarns shown on each side of the current one in the strip
 
-TITLE_FONT = ("Segoe UI", 18, "bold")
+TITLE_FONT = (UI_FAMILY, 18, "bold")
 
 
 def app_icon(size=32):
@@ -145,7 +145,7 @@ def app_icon(size=32):
 def keycap(parent, key):
     """A small bordered key label, like a keyboard key."""
     arrow = key in "←→↑↓"
-    return tk.Label(parent, text=key, font=("Segoe UI Symbol", 9) if arrow else ("Segoe UI", 8, "bold"),
+    return tk.Label(parent, text=key, font=(SYMBOL_FAMILY, 9) if arrow else (UI_FAMILY, 8, "bold"),
                     bg="white", fg="#333", relief="solid", bd=1, padx=3, pady=0,
                     width=2 if len(key) == 1 else 0, highlightthickness=0)
 
@@ -160,6 +160,7 @@ def display_color(rgb, gray):
 class App:
     def __init__(self, root, palette_path, remember=False):
         self.root = root
+        use_ui_fonts(root)
         self.remember = remember  # save the open palette in settings (off for tests/scripts)
         # Palettes I've opened, for quick switching (paths), and loaded ones kept in memory:
         # normcase(path) -> (file mtime, bank, brands). Reloaded only if the file changed.
@@ -353,7 +354,7 @@ class App:
         # and the full name shows on hover
         self.yarn_title = tk.Label(r, text="", font=TITLE_FONT, bg=BG, anchor="w", width=1)
         self.yarn_title.grid(row=0, column=1, sticky="ew", padx=(8, 16), pady=(6, 0))
-        self._badge_font = tkfont.Font(family="Segoe UI", size=9, weight="bold")
+        self._badge_font = tkfont.Font(family=UI_FAMILY, size=9, weight="bold")
         self.yarn_title_text = FitText(self.yarn_title, chrome=6)
 
         self.swatch = tk.Canvas(r, height=220, bg=BG, highlightthickness=0)
@@ -397,7 +398,7 @@ class App:
         sp.pack(anchor="w", pady=2)
         sp.bind("<Return>", lambda e: self.on_weight())
         sp.bind("<FocusOut>", lambda e: self.on_weight())
-        tk.Label(wbox, text="0 = lightness only", font=("Segoe UI", 8), bg=BG,
+        tk.Label(wbox, text="0 = lightness only", font=(UI_FAMILY, 8), bg=BG,
                  fg="#888").pack(anchor="w")
 
         # Buttons keep one size, centered (keys are in the hint bar below, so they stay short).
@@ -440,7 +441,7 @@ class App:
             self.hint_items.append(item)
             for k in ([keys] if len(keys) > 2 or keys == "F1" else list(keys)):
                 keycap(item, k).pack(side="left", padx=(0, 2))
-            tk.Label(item, text=text, font=("Segoe UI", 9), bg=BG, fg="#666").pack(
+            tk.Label(item, text=text, font=(UI_FAMILY, 9), bg=BG, fg="#666").pack(
                 side="left", padx=(3, 0))
         self._hint_split = None
         r.bind("<Configure>", lambda e: self.layout_hints(e.width), add="+")
@@ -1364,7 +1365,7 @@ class App:
                                "Add some in Palette \u2192 Manage yarns... (Ctrl+P)")
         if self.gray:
             c.create_rectangle(8, 8, 104, 30, fill="#2B2B2B", outline="")
-            c.create_text(56, 19, text="Grayscale", font=("Segoe UI", 9, "bold"), fill="white")
+            c.create_text(56, 19, text="Grayscale", font=(UI_FAMILY, 9, "bold"), fill="white")
         if self.yarns:
             others = self.used_yarns().get((yarn.key, yarn.hex), [])
             if others:
@@ -1488,9 +1489,9 @@ class App:
             if i in marks:   # a candidate for the selected color
                 c.create_rectangle(x0 + 4, 5, x0 + 22, 21, fill="#2B2B2B", outline="", tags=tag)
                 c.create_text(x0 + 13, 13, text="\u2605", fill="#FFD54F",
-                              font=("Segoe UI", 9, "bold"), tags=tag)
+                              font=(UI_FAMILY, 9, "bold"), tags=tag)
             c.create_text((x0 + x1) / 2, 58, text=y.sku, width=sw - 6, anchor="n",
-                          font=("Segoe UI", 8, "bold" if current else "normal"), tags=tag)
+                          font=(UI_FAMILY, 8, "bold" if current else "normal"), tags=tag)
             c.tag_bind(tag, "<Button-1>", lambda e, i=i: self.jump_to(i))
             c.tag_bind(tag, self._right_click, lambda e, i=i: self.mark_candidate(i))
 
