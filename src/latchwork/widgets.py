@@ -36,11 +36,13 @@ def installed_families():
 
 
 def font_families(platform=None, installed=None):
-    """(UI family, monospaced family, symbol family) for this system. macOS keeps the names
-    Tk is given today (its fallback) until the layout has been checked on a Mac."""
+    """(UI family, monospaced family, symbol family) for this system: macOS has Helvetica Neue
+    (close to its system font) and Menlo on every Mac."""
     platform = platform or sys.platform
-    if platform == "win32" or platform == "darwin":
+    if platform == "win32":
         return "Segoe UI", "Consolas", "Segoe UI Symbol"
+    if platform == "darwin":
+        return "Helvetica Neue", "Menlo", "Helvetica Neue"
     installed = installed_families() if installed is None else installed
     ui = next((f for f in LINUX_UI if f in installed), "DejaVu Sans")
     mono = next((f for f in LINUX_MONO if f in installed), "DejaVu Sans Mono")
@@ -48,20 +50,33 @@ def font_families(platform=None, installed=None):
 
 
 UI_FAMILY, MONO_FAMILY, SYMBOL_FAMILY = font_families()
+TK_FONTS = ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont", "TkCaptionFont",
+            "TkSmallCaptionFont", "TkIconFont", "TkTooltipFont")
+WINDOWS_SCALING = 96 / 72   # pixels per point on Windows at 100%, which the layout is made for
 
 
 def use_ui_fonts(root):
-    """Tk's own named fonts (ttk buttons, tabs, tables, menus, entries) as on Windows: the UI
-    family at 9, not bold. Linux's defaults are 10, headings and captions bold. Windows already
-    has these; macOS is left alone until checked."""
-    if sys.platform in ("win32", "darwin"):
+    """Make sizes and Tk's own named fonts (ttk buttons, tabs, tables, menus, entries) as on
+    Windows, where they are the UI family at 9 pt, not bold (Windows already is).
+    - Linux: its defaults are 10 pt, headings and captions bold.
+    - macOS: Tk counts 1 pt as 1 pixel (72 per inch), so our 9 pt text was 9 px, while its
+      widgets use the 13 pt system font with wider buttons, which then overflowed. Points get
+      Windows' size there, and the widgets 9 pt (12 px) in the system font."""
+    if sys.platform == "win32":
         return
-    for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont", "TkCaptionFont",
-                 "TkSmallCaptionFont", "TkIconFont", "TkTooltipFont"):
+    if sys.platform == "darwin":
+        root.tk.call("tk", "scaling", WINDOWS_SCALING)
+        for name in TK_FONTS:
+            tkfont.nametofont(name, root=root).configure(size=9, weight="normal")
+        tkfont.nametofont("TkFixedFont", root=root).configure(family=MONO_FAMILY, size=10)
+        return
+    for name in TK_FONTS:
         tkfont.nametofont(name, root=root).configure(family=UI_FAMILY, size=9, weight="normal")
     tkfont.nametofont("TkFixedFont", root=root).configure(family=MONO_FAMILY, size=10)
     # table headings get a little room at the sides, as on Windows ("Count" met "Yarn")
     ttk.Style(root).configure("Treeview.Heading", padding=(4, 1))
+
+
 UI_FONT = (UI_FAMILY, 10)
 SMALL_FONT = (UI_FAMILY, 9)   # hints, notes, secondary text
 VALUE_FONT = (MONO_FAMILY, 11)

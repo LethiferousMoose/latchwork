@@ -387,8 +387,10 @@ default size is used.
   Sans, about 15% wider, and its own fonts (ttk buttons, tables, menus) are 10 pt with bold
   headings, so buttons and captions overflowed. There the first installed of Ubuntu Sans,
   Ubuntu, Noto Sans, Cantarell and Liberation Sans is used (fontconfig's `fc-list`), and Tk's
-  named fonts are set to it at 9 pt as on Windows. macOS keeps Tk's fallback until checked
-  on a Mac.
+  named fonts are set to it at 9 pt as on Windows. On macOS Tk counts 1 pt as 1 pixel, so our
+  text was tiny while its own widgets (13 pt system font, wide buttons) overflowed: there
+  `tk scaling` is set to Windows' 96/72, our text uses Helvetica Neue (on every Mac, close to
+  the system font), and Tk's named fonts keep the system font at 9 pt.
 
 ## Future possibilities
 
