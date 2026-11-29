@@ -34,16 +34,22 @@ and export a pattern you can read on your phone while hooking.
 
 Get the zip for your system from the
 [latest release](https://github.com/LethiferousMoose/latchwork/releases/latest), unzip it
-anywhere and run **Latchwork** inside. The folder is portable: your palette (`data/`) and
+(on macOS, see the steps below for where) and run **Latchwork** inside. The folder is portable: your palette (`data/`) and
 settings (`settings/`) live next to the program, so to update, unzip the new version and copy
 those two folders over.
 
 - **Windows:** the builds aren't signed, so SmartScreen may say "Windows protected your PC".
   Click **More info → Run anyway** (once).
 - **macOS** (Apple Silicon): the builds aren't signed, so macOS blocks them and would run the
-  app from a hidden read-only copy where it can't find its palette. Once, after unzipping,
-  open Terminal, type `xattr -dr com.apple.quarantine ` (with the space), drag the unzipped
-  folder onto the window and press Return. Then open **Latchwork.app** as usual.
+  app from a hidden read-only copy where it can't find its palette. Once, after unzipping:
+  1. Move the unzipped Latchwork folder out of Downloads, for example into your home folder
+     or Applications. macOS guards Downloads, Desktop and Documents, and Latchwork can't use
+     its palette and settings there without your permission.
+  2. Open Terminal and type `xattr -dr com.apple.quarantine ` (with the space at the end).
+     The command needs the folder's location after it, so don't press Return yet.
+  3. Drag the Latchwork folder (or **Latchwork.app**) onto the Terminal window. Its location
+     is filled in after the command. Now press Return.
+  4. Open **Latchwork.app** as usual.
 - **Linux:** unpack the `.tar.gz` and run `Latchwork` in the folder.
 
 ### Or run from source
