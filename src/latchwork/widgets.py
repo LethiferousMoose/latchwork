@@ -52,7 +52,9 @@ def font_families(platform=None, installed=None):
 UI_FAMILY, MONO_FAMILY, SYMBOL_FAMILY = font_families()
 TK_FONTS = ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont", "TkCaptionFont",
             "TkSmallCaptionFont", "TkIconFont", "TkTooltipFont")
-WINDOWS_SCALING = 96 / 72   # pixels per point on Windows at 100%, which the layout is made for
+# Pixels per point on macOS. Windows at 100% has 96/72 (1.33), which the layout is made for;
+# Mac text is a step larger (its own is 13 px), so 9 pt comes out at 13 px there.
+MAC_SCALING = 1.45
 
 
 def use_ui_fonts(root):
@@ -61,11 +63,12 @@ def use_ui_fonts(root):
     - Linux: its defaults are 10 pt, headings and captions bold.
     - macOS: Tk counts 1 pt as 1 pixel (72 per inch), so our 9 pt text was 9 px, while its
       widgets use the 13 pt system font with wider buttons, which then overflowed. Points get
-      Windows' size there, and the widgets 9 pt (12 px) in the system font."""
+      a little more than Windows' size there (Mac text is larger), and the widgets 9 pt (13 px)
+      in the system font."""
     if sys.platform == "win32":
         return
     if sys.platform == "darwin":
-        root.tk.call("tk", "scaling", WINDOWS_SCALING)
+        root.tk.call("tk", "scaling", MAC_SCALING)
         for name in TK_FONTS:
             tkfont.nametofont(name, root=root).configure(size=9, weight="normal")
         tkfont.nametofont("TkFixedFont", root=root).configure(family=MONO_FAMILY, size=10)

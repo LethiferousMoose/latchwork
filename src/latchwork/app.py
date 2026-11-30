@@ -21,7 +21,8 @@ from .help import TOPICS as help_topics, open_help
 from .palette_window import PaletteWindow
 from .project import EXTENSION, MANY_COLORS, Project
 from .project_panel import ProjectPanel
-from .settings import DATA_DIR, DEFAULT_PALETTE, read_settings, translocated, write_settings
+from .settings import (DATA_DIR, DEFAULT_PALETTE, log_crashes, read_settings, translocated,
+                       write_settings)
 from .widgets import (BG, SYMBOL_FAMILY, UI_FAMILY, UI_FONT, ColorPanel, FitText, StatCard,
                       Tooltip, describe_delta_L, free_name, use_ui_fonts)
 
@@ -1516,6 +1517,7 @@ def main():
         messagebox.showerror("Latchwork", TRANSLOCATED)
         root.destroy()
         return
+    crash_log = log_crashes()  # noqa: F841 (kept open until the program ends)
     path = remembered_palette()
     app = App(root, path, remember=True)
     if app.palette_path is None and path != DEFAULT_PALETTE:
