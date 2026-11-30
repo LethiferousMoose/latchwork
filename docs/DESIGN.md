@@ -387,8 +387,17 @@ default size is used.
   Sans, about 15% wider, and its own fonts (ttk buttons, tables, menus) are 10 pt with bold
   headings, so buttons and captions overflowed. There the first installed of Ubuntu Sans,
   Ubuntu, Noto Sans, Cantarell and Liberation Sans is used (fontconfig's `fc-list`), and Tk's
-  named fonts are set to it at 9 pt as on Windows. macOS keeps Tk's fallback until checked
-  on a Mac.
+  named fonts are set to it at 9 pt as on Windows. On macOS Tk counts 1 pt as 1 pixel, so our
+  text was tiny while its own widgets (13 pt system font, wide buttons) overflowed: there
+  `tk scaling` is set to 1.45 (a step above Windows' 96/72: Mac text is larger, and at 96/72
+  it read as small next to other Mac apps), our text uses Helvetica Neue (on every Mac, close
+  to the system font), and Tk's named fonts keep the system font at 9 pt (13 px).
+- The Colors table's `size_columns` runs on every resize of the table and may widen the
+  sidebar, which resizes the table. On macOS Tk can deliver that resize inside the call, so
+  it guards against running inside itself and widens the sidebar at most once per needed
+  width; without that, opening a project on a Mac nested until the stack ran out.
+- Crashes of the program itself (not Python errors) are written to `settings/crash.log` by
+  Python's `faulthandler`, with the Python call stack, for bug reports.
 
 ## Future possibilities
 

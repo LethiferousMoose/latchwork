@@ -56,6 +56,8 @@ class ProjectPanel(tk.Frame):
     def __init__(self, parent, app):
         super().__init__(parent, bg=BG, padx=14, pady=12, width=IMG_W + 60)
         self.pack_propagate(False)  # fixed width; contents wrap instead of widening the sidebar
+        self._sizing = False        # size_columns is running (see there)
+        self._width_for = None      # the table width the sidebar was last sized for
         self.app = app
         self.project = None
         self.row_images = {}
@@ -341,7 +343,21 @@ class ProjectPanel(tk.Frame):
                        tags=() if c.confirmed else ("suggested",))
 
     def size_columns(self):
-        """Color, Count and status fit their contents; Yarn takes the rest (scrolls if long)."""
+        """Color, Count and status fit their contents; Yarn takes the rest (scrolls if long).
+
+        It runs on every resize of the table, and widening the sidebar resizes the table. On
+        macOS Tk can run that resize at once, inside this call, so each round would nest in the
+        last until the program runs out of stack. So it never runs inside itself, and the
+        sidebar is resized at most once for each table width it needs."""
+        if self._sizing:
+            return
+        self._sizing = True
+        try:
+            self._size_columns()
+        finally:
+            self._sizing = False
+
+    def _size_columns(self):
         t = self.tree
         # Status always has room for its longest text, so marking a candidate (the star)
         # or carrying a color over never resizes the table.
@@ -356,11 +372,13 @@ class ProjectPanel(tk.Frame):
         # The sidebar has a fixed width, but text grows with Windows display scaling; widen
         # the sidebar just enough for the table (up to half the screen) instead of scrolling.
         chrome = self.winfo_width() - t.winfo_width()
-        if t.winfo_width() > 1 and chrome > 0:
+        if t.winfo_width() > 1 and chrome > 0 and need != self._width_for:
+            self._width_for = need
             want = min(max(IMG_W + 60, need + chrome), self.winfo_screenwidth() // 2)
             if want != int(self.cget("width")):
                 self.configure(width=want)
-                return   # the resize fires <Configure> again, which sizes the Yarn column
+                self.after_idle(self.size_columns)   # the Yarn column, once the width is in
+                return
         others = sum(int(t.column(c, "width")) for c in ("#0", "count", "state"))
         avail = t.winfo_width() - TREE_BORDER - others
         t.column("yarn", width=max(int(t.column("yarn", "minwidth")), avail))

@@ -28,7 +28,7 @@ class FontFamiliesTest(unittest.TestCase):
     def test_font_families(self):
         windows = ("Segoe UI", "Consolas", "Segoe UI Symbol")
         self.assertEqual(font_families("win32"), windows)
-        self.assertEqual(font_families("darwin"), windows)      # unchanged until checked
+        self.assertEqual(font_families("darwin"), ("Helvetica Neue", "Menlo", "Helvetica Neue"))
         # Linux: the first installed of the narrower fonts, DejaVu (Tk's fallback) last
         ubuntu = {"DejaVu Sans", "DejaVu Sans Mono", "Ubuntu", "Ubuntu Sans", "Ubuntu Mono"}
         self.assertEqual(font_families("linux", ubuntu), ("Ubuntu Sans", "Ubuntu Mono", "Ubuntu Sans"))
