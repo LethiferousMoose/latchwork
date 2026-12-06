@@ -64,6 +64,18 @@ class LayoutTest(unittest.TestCase):
               "'Better match' %d px" % (sys.platform, f.measure("Better match"),
                                         f.metrics("linespace"), d.actual("size"),
                                         d.measure("Better match")))
+        # Does tk scaling change font sizes here at all? The same fonts, newly made, at three
+        # scalings in one run (points, and pixels as a control that should never change).
+        from latchwork.widgets import UI_FAMILY
+        for value in (1.0, 1.451, 2.0):
+            cls.root.tk.call("tk", "scaling", value)
+            pt = tkfont.Font(root=cls.root, family=UI_FAMILY, size=10)
+            px = tkfont.Font(root=cls.root, family=UI_FAMILY, size=-13)
+            print("  %s at tk scaling %.3f (reads back %.3f): 10 pt 'Better match' %d px, "
+                  "linespace %d | -13 px %d px | TkDefaultFont %d px"
+                  % (sys.platform, value, cls.scaling(), pt.measure("Better match"),
+                     pt.metrics("linespace"), px.measure("Better match"),
+                     d.measure("Better match")))
         cls.root.destroy()
         settings.SETTINGS, settings.CRASH_LOG = cls._saved
         cls.tmp.cleanup()
