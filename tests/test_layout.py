@@ -33,17 +33,37 @@ class LayoutTest(unittest.TestCase):
         settings.CRASH_LOG = os.path.join(cls.tmp.name, "crash.log")
         from latchwork import app as lw
         from latchwork.project import Project
+        cls.scalings = [("Tk started", cls.scaling())]
         cls.app = lw.App(cls.root, os.path.join(ROOT, "data", "palette.csv"), remember=False)
+        cls.scalings.append(("app built", cls.scaling()))
         project = Project.from_image_file(os.path.join(ROOT, "examples", "landscape.png"),
                                           os.path.join(cls.tmp.name, "landscape.latchwork"))
         project.suggest(cls.app.yarns, cls.app.palette_name, cls.app.brands, cls.app.weight)
         project.save()
         cls.app.open_project(project.path)
+        cls.scalings.append(("project open", cls.scaling()))
         cls.root.geometry("%dx%d" % (MIN_W, MIN_H))
         cls.root.update_idletasks()
+        cls.scalings.append(("laid out", cls.scaling()))
+
+    @classmethod
+    def scaling(cls):
+        return float(cls.root.tk.call("tk", "scaling"))
 
     @classmethod
     def tearDownClass(cls):
+        # Diagnostic (macOS CI once read 1.001 here after the app set 1.451): when does Tk's
+        # scaling change, and do fonts follow? Prints only.
+        from tkinter import font as tkfont
+        from latchwork.widgets import UI_FONT
+        cls.scalings.append(("tests done", cls.scaling()))
+        f = tkfont.Font(root=cls.root, font=UI_FONT)
+        d = tkfont.nametofont("TkDefaultFont", root=cls.root)
+        print("\n  %s scaling: %s" % (sys.platform, ", ".join("%s %.3f" % x for x in cls.scalings)))
+        print("  %s fonts now: UI_FONT 'Better match' %d px, linespace %d; TkDefaultFont %s, "
+              "'Better match' %d px" % (sys.platform, f.measure("Better match"),
+                                        f.metrics("linespace"), d.actual("size"),
+                                        d.measure("Better match")))
         cls.root.destroy()
         settings.SETTINGS, settings.CRASH_LOG = cls._saved
         cls.tmp.cleanup()
