@@ -12,7 +12,7 @@ from . import photos
 from . import plan as pl
 from .palette import label as yarn_label
 from .colormath import gray_for_lightness, lightness, parse_hex, to_hex
-from .widgets import BG, UI_FAMILY, UI_FONT, Tooltip, TreeSort, swatch_image, tip
+from .widgets import BG, UI_FAMILY, UI_FONT, Tooltip, TreeSort, swatch_image, tip, pt
 
 IMG_W, IMG_H = 400, 250
 TRANSPARENT_SHOW = "#F7F7F7"
@@ -56,6 +56,8 @@ class ProjectPanel(tk.Frame):
     def __init__(self, parent, app):
         super().__init__(parent, bg=BG, padx=14, pady=12, width=IMG_W + 60)
         self.pack_propagate(False)  # fixed width; contents wrap instead of widening the sidebar
+        self._sizing = False        # size_columns is running (see there)
+        self._width_for = None      # the table width the sidebar was last sized for
         self.app = app
         self.project = None
         self.row_images = {}
@@ -77,7 +79,7 @@ class ProjectPanel(tk.Frame):
 
         # ----- shown when no project is open -----
         self.welcome = tk.Frame(self, bg=BG, width=IMG_W + 30)
-        tk.Label(self.welcome, text="No project open", font=(UI_FAMILY, 16, "bold"),
+        tk.Label(self.welcome, text="No project open", font=(UI_FAMILY, pt(16), "bold"),
                  bg=BG).pack(anchor="w")
         tk.Label(self.welcome, bg=BG, fg="#555", justify="left", wraplength=IMG_W,
                  font=UI_FONT, text="Start a rug from a pixel-art image (PNG, GIF or BMP) or a "
@@ -92,13 +94,13 @@ class ProjectPanel(tk.Frame):
                 ("Open project...", "Ctrl+O", app.open_project))):
             ttk.Button(start, text=text, width=28, command=cmd).grid(
                 row=row, column=0, sticky="ew", ipady=3, pady=3)
-            tk.Label(start, text=keys, font=(UI_FAMILY, 9), bg=BG, fg="#888").grid(
+            tk.Label(start, text=keys, font=(UI_FAMILY, pt(9)), bg=BG, fg="#888").grid(
                 row=row, column=1, sticky="w", padx=(10, 0))
 
         # ----- shown when a project is open -----
         self.content = tk.Frame(self, bg=BG)
         c = self.content
-        self.subtitle = tk.Label(c, font=(UI_FAMILY, 9), bg=BG, fg="#555", anchor="w",
+        self.subtitle = tk.Label(c, font=(UI_FAMILY, pt(9)), bg=BG, fg="#555", anchor="w",
                                  justify="left")
         self.subtitle.pack(fill="x")
 
@@ -117,7 +119,7 @@ class ProjectPanel(tk.Frame):
             "like a photo layer behind the picture. Yarns without a photo stay\n"
             "flat; so does everything in grayscale, and the colors that\n"
             "Highlight fades or Mark unassigned stripes.")
-        larger = tk.Label(views, text="View larger", font=(UI_FAMILY, 9, "underline"), bg=BG,
+        larger = tk.Label(views, text="View larger", font=(UI_FAMILY, pt(9), "underline"), bg=BG,
                           fg="#1565C0", cursor="hand2")
         larger.pack(side="right", padx=(0, 4))
         larger.bind("<Button-1>", lambda e: self.open_large())
@@ -150,7 +152,7 @@ class ProjectPanel(tk.Frame):
         # Bottom parts are packed first so a short window squeezes the table, never the buttons.
         btns = tk.Frame(tab, bg=BG)
         btns.pack(side="bottom", fill="x", pady=(6, 0))
-        self.progress = tk.Label(btns, font=(UI_FAMILY, 10, "bold"), bg=BG)
+        self.progress = tk.Label(btns, font=(UI_FAMILY, pt(10), "bold"), bg=BG)
         self.progress.pack(side="right")
         info = tk.Frame(tab, bg=BG)
         info.pack(side="bottom", fill="x", pady=(8, 0))
@@ -159,10 +161,10 @@ class ProjectPanel(tk.Frame):
         self.info_swatch.pack(side="left", padx=(2, 10))
         text = tk.Frame(info, bg=BG)
         text.pack(side="left", fill="x", expand=True)
-        self.info_title = tk.Label(text, font=(UI_FAMILY, 10, "bold"), bg=BG, anchor="w")
+        self.info_title = tk.Label(text, font=(UI_FAMILY, pt(10), "bold"), bg=BG, anchor="w")
         self.info_title.pack(fill="x")
         # always two lines high, so the list above doesn't jump as the text changes
-        self.info_sub = tk.Label(text, font=(UI_FAMILY, 9), bg=BG, fg="#666", anchor="nw",
+        self.info_sub = tk.Label(text, font=(UI_FAMILY, pt(9)), bg=BG, fg="#666", anchor="nw",
                                  justify="left", wraplength=IMG_W - 70, height=2)
         self.info_sub.pack(fill="x")
 
@@ -194,14 +196,14 @@ class ProjectPanel(tk.Frame):
         # Same shape as the Colors tab: table on top, details below. Exports live in the File
         # menu (Ctrl+E for the pattern).
         tk.Label(tab, text="Export the pattern, yarn list or preview from the File menu "
-                           "(Ctrl+E = pattern).", font=(UI_FAMILY, 8), bg=BG, fg="#888",
+                           "(Ctrl+E = pattern).", font=(UI_FAMILY, pt(8)), bg=BG, fg="#888",
                  anchor="w").pack(side="bottom", fill="x", pady=(6, 0))
         lower = tk.Frame(tab, bg=BG)
         lower.pack(side="bottom", fill="x")
-        self.totals = tk.Label(lower, font=(UI_FAMILY, 10, "bold"), bg=BG, anchor="w",
+        self.totals = tk.Label(lower, font=(UI_FAMILY, pt(10), "bold"), bg=BG, anchor="w",
                                justify="left")
         self.totals.pack(fill="x", pady=(6, 0))
-        self.notes = tk.Label(lower, font=(UI_FAMILY, 9), bg=BG, fg="#555", anchor="w",
+        self.notes = tk.Label(lower, font=(UI_FAMILY, pt(9)), bg=BG, fg="#555", anchor="w",
                               justify="left", wraplength=IMG_W)
         self.notes.pack(fill="x")
         sizes = tk.Frame(lower, bg=BG)
@@ -210,14 +212,15 @@ class ProjectPanel(tk.Frame):
         for row, key in enumerate(("Finished size", "Canvas to cut")):
             tk.Label(sizes, text=key, font=UI_FONT, bg=BG, fg="#555").grid(row=row, column=0,
                                                                           sticky="w")
-            v = tk.Label(sizes, font=(UI_FAMILY, 10, "bold"), bg=BG)
+            v = tk.Label(sizes, font=(UI_FAMILY, pt(10), "bold"), bg=BG)
             v.grid(row=row, column=1, sticky="w", padx=10)
             self.size_vals[key] = v
         note = tk.Frame(sizes, bg=BG)
         note.grid(row=2, column=0, columnspan=2, sticky="w")
-        self.canvas_note = tk.Label(note, font=(UI_FAMILY, 8), bg=BG, fg="#888", justify="left")
+        self.canvas_note = tk.Label(note, font=(UI_FAMILY, pt(8)), bg=BG, fg="#888",
+                                    justify="left")
         self.canvas_note.pack(side="left")
-        link = tk.Label(note, text="Change…", font=(UI_FAMILY, 8, "underline"), bg=BG,
+        link = tk.Label(note, text="Change…", font=(UI_FAMILY, pt(8), "underline"), bg=BG,
                         fg="#1565C0", cursor="hand2")
         link.pack(side="left", padx=(6, 0))
         link.bind("<Button-1>", lambda e: self.edit_canvas())
@@ -231,7 +234,7 @@ class ProjectPanel(tk.Frame):
         sp.bind("<Return>", lambda e: self.on_spare())
         sp.bind("<FocusOut>", lambda e: self.on_spare())
         tk.Label(spare, text="%   added to every count before packs and pieces",
-                 font=(UI_FAMILY, 9), bg=BG, fg="#666").pack(side="left")
+                 font=(UI_FAMILY, pt(9)), bg=BG, fg="#666").pack(side="left")
 
         body = tk.Frame(tab, bg=BG)
         body.pack(side="top", fill="both", expand=True)
@@ -283,6 +286,7 @@ class ProjectPanel(tk.Frame):
         self._color_order = {c.hex: i for i, c in enumerate(project.colors)}
         self.color_sort.state = None
         self.plan_sort.state = None
+        self._width_for = None   # size the sidebar afresh for this project's table
         self.refresh_rows()   # also fills the plan
         self.color_sort.set(sort.get("colors"))
         self.plan_sort.set(sort.get("plan"))
@@ -343,7 +347,21 @@ class ProjectPanel(tk.Frame):
                        tags=() if c.confirmed else ("suggested",))
 
     def size_columns(self):
-        """Color, Count and status fit their contents; Yarn takes the rest (scrolls if long)."""
+        """Color, Count and status fit their contents; Yarn takes the rest (scrolls if long).
+
+        It runs on every resize of the table, and widening the sidebar resizes the table. On
+        macOS Tk can run that resize at once, inside this call, so each round would nest in the
+        last until the program runs out of stack. So it never runs inside itself, and the
+        sidebar is resized at most once for each table width it needs."""
+        if self._sizing:
+            return
+        self._sizing = True
+        try:
+            self._size_columns()
+        finally:
+            self._sizing = False
+
+    def _size_columns(self):
         t = self.tree
         # Status always has room for its longest text, so marking a candidate (the star)
         # or carrying a color over never resizes the table.
@@ -358,11 +376,13 @@ class ProjectPanel(tk.Frame):
         # The sidebar has a fixed width, but text grows with Windows display scaling; widen
         # the sidebar just enough for the table (up to half the screen) instead of scrolling.
         chrome = self.winfo_width() - t.winfo_width()
-        if t.winfo_width() > 1 and chrome > 0:
+        if t.winfo_width() > 1 and chrome > 0 and need != self._width_for:
+            self._width_for = need
             want = min(max(IMG_W + 60, need + chrome), self.winfo_screenwidth() // 2)
             if want != int(self.cget("width")):
                 self.configure(width=want)
-                return   # the resize fires <Configure> again, which sizes the Yarn column
+                self.after_idle(self.size_columns)   # the Yarn column, once the width is in
+                return
         others = sum(int(t.column(c, "width")) for c in ("#0", "count", "state"))
         avail = t.winfo_width() - TREE_BORDER - others
         t.column("yarn", width=max(int(t.column("yarn", "minwidth")), avail))
@@ -864,7 +884,7 @@ class CanvasDialog(tk.Toplevel):
             entries.append(ttk.Entry(self, textvariable=v, width=7))
             entries[-1].grid(row=row, column=1, sticky="w", padx=8)
             # the hint doubles as the error line: it turns red with what's wrong
-            self.hints[key] = tk.Label(self, text=hint, font=(UI_FAMILY, 9), bg=BG, fg="#777")
+            self.hints[key] = tk.Label(self, text=hint, font=(UI_FAMILY, pt(9)), bg=BG, fg="#777")
             self.hints[key].grid(row=row, column=2, sticky="w")
             v.trace_add("write", lambda *_: self.update_view())
             self.vars[key] = v

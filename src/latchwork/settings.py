@@ -32,6 +32,7 @@ def translocated(executable=None):
 DATA_DIR = os.path.join(ROOT, "data")
 DEFAULT_PALETTE = os.path.join(DATA_DIR, "palette.csv")
 SETTINGS = os.path.join(ROOT, "settings", "latchwork_settings.json")  # per-user, not in git
+CRASH_LOG = os.path.join(ROOT, "settings", "crash.log")
 
 
 def read_settings():
@@ -41,6 +42,19 @@ def read_settings():
         return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def log_crashes():
+    """If the program itself crashes (not a Python error, which shows a message), Python writes
+    where it was to settings/crash.log, for a bug report. The file stays open while it runs."""
+    import faulthandler
+    try:
+        os.makedirs(os.path.dirname(CRASH_LOG), exist_ok=True)
+        log = open(CRASH_LOG, "a", encoding="utf-8")
+    except OSError:
+        return None
+    faulthandler.enable(file=log, all_threads=True)
+    return log
 
 
 def write_settings(data):

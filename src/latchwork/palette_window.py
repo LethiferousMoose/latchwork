@@ -11,7 +11,7 @@ from .colormath import SWATCH_L_OFFSET, SWATCH_L_SCALE, lightness, parse_hex, to
 from .settings import read_settings, write_settings
 from .widgets import (BG, MONO_FAMILY, SMALL_FONT, UI_FAMILY, UI_FONT, ColorPanel, FieldNote,
                       Tooltip, TreeSort, free_name, required_label, swatch_image, tip, value_tip,
-                      vscroll, required_legend)
+                      vscroll, required_legend, pt)
 
 
 
@@ -75,8 +75,9 @@ class PaletteWindow(tk.Toplevel):
 
         head = tk.Frame(self, bg=BG)
         head.pack(fill="x", padx=12, pady=(12, 0))
-        tk.Label(head, text="Editing:", font=(UI_FAMILY, 11), bg=BG, fg="#555").pack(side="left")
-        self.file_label = tk.Label(head, font=(UI_FAMILY, 11, "bold"), bg=BG)
+        tk.Label(head, text="Editing:", font=(UI_FAMILY, pt(11)), bg=BG,
+                 fg="#555").pack(side="left")
+        self.file_label = tk.Label(head, font=(UI_FAMILY, pt(11), "bold"), bg=BG)
         self.file_label.pack(side="left", padx=(4, 8))
 
         top = tk.Frame(self, bg=BG)
@@ -734,7 +735,7 @@ class YarnDialog(tk.Toplevel):
         required_label(form, "Name", BG).grid(row=0, column=0, sticky="w")
         self.name_var = tk.StringVar(value=yarn.sku if yarn else "")
         self.name_entry = name_entry = ttk.Entry(form, textvariable=self.name_var, width=21,
-                                                 font=(UI_FAMILY, 11))
+                                                 font=(UI_FAMILY, pt(11)))
         name_entry.grid(row=0, column=1, columnspan=3, sticky="ew", padx=(8, 0))
         self.name_note = FieldNote(form, BG)
         self.name_note.grid(row=1, column=1, columnspan=3, sticky="ew", padx=(8, 0))
@@ -770,7 +771,7 @@ class YarnDialog(tk.Toplevel):
             chip = tk.Frame(line, width=18, height=18, highlightthickness=1,
                             highlightbackground="#888")
             chip.pack(side="left")
-            entry = ttk.Entry(line, textvariable=var, font=(MONO_FAMILY, 10), width=8,
+            entry = ttk.Entry(line, textvariable=var, font=(MONO_FAMILY, pt(10)), width=8,
                               state="readonly")
             entry.pack(side="left", padx=(6, 0))
             entry.bind("<FocusIn>", lambda e: e.widget.after_idle(
@@ -973,10 +974,10 @@ class YarnDialog(tk.Toplevel):
                 if nb:
                     c.create_rectangle(x0, 8, x1, self.BLOCK_H - 8, fill=nb.hex, outline="#999")
                     c.create_text((x0 + x1) / 2, self.BLOCK_H + 2, text=nb.sku, anchor="n",
-                                  width=self.SIDE_W + 4, font=(UI_FAMILY, 8), fill="#555")
+                                  width=self.SIDE_W + 4, font=(UI_FAMILY, pt(8)), fill="#555")
             c.create_rectangle(mid0, 1, mid1, self.BLOCK_H, fill=y.hex, outline="#333", width=2)
             c.create_text((mid0 + mid1) / 2, self.BLOCK_H + 2, text=name, anchor="n",
-                          width=mid1 - mid0, font=(UI_FAMILY, 9, "bold"))
+                          width=mid1 - mid0, font=(UI_FAMILY, pt(9), "bold"))
             where = ("between %s and %s" % (lighter.label, darker.label) if lighter and darker else
                      "lightest, before %s" % darker.label if darker else
                      "darkest, after %s" % lighter.label if lighter else "the only yarn")
@@ -1015,10 +1016,10 @@ class ImportDialog(tk.Toplevel):
 
         head = tk.Frame(self, bg=BG)
         head.pack(fill="x")
-        tk.Label(head, text="Import from %s" % filename, font=(UI_FAMILY, 15, "bold"),
+        tk.Label(head, text="Import from %s" % filename, font=(UI_FAMILY, pt(15), "bold"),
                  bg=BG).pack(side="left")
         tk.Label(head, text="   %d color%s in the file" % (len(items), "" if len(items) == 1 else "s"),
-                 font=(UI_FAMILY, 11), bg=BG, fg="#555").pack(side="left", pady=(5, 0))
+                 font=(UI_FAMILY, pt(11)), bg=BG, fg="#555").pack(side="left", pady=(5, 0))
         self.badges = tk.Canvas(self, height=30, bg=BG, highlightthickness=0)
         self.badges.pack(fill="x", pady=(8, 4))
         tk.Label(self, font=SMALL_FONT, bg=BG, fg="#555", anchor="w",
@@ -1130,7 +1131,7 @@ class ImportDialog(tk.Toplevel):
         counts["problem"] = len(problems)
         c = self.badges
         c.delete("all")
-        font = tkfont.Font(family=UI_FAMILY, size=10, weight="bold")
+        font = tkfont.Font(family=UI_FAMILY, size=pt(10), weight="bold")
         x = 1
         for key, label, fg, fill in self.BADGES:
             n = counts.get(key, 0)

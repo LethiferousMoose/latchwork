@@ -18,6 +18,7 @@ jobs:
           - { os: windows-latest, python: "3.13" }
           - { os: macos-latest, python: "3.13" }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15   # a Tk test that hangs (macOS runners can't redraw) fails, not waits
     steps:
       - uses: actions/checkout@v7
         with:

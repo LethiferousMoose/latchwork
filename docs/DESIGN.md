@@ -428,8 +428,27 @@ default size is used.
   Sans, about 15% wider, and its own fonts (ttk buttons, tables, menus) are 10 pt with bold
   headings, so buttons and captions overflowed. There the first installed of Ubuntu Sans,
   Ubuntu, Noto Sans, Cantarell and Liberation Sans is used (fontconfig's `fc-list`), and Tk's
-  named fonts are set to it at 9 pt as on Windows. macOS keeps Tk's fallback until checked
-  on a Mac.
+  named fonts are set to it at 9 pt as on Windows. On macOS Tk draws 1 pt as 1 pixel, so our
+  text was a quarter smaller than on Windows (9 pt = 12 px there) while its own widgets (13 pt
+  system font, wide buttons) overflowed. `tk scaling` doesn't help: measured on GitHub's macOS
+  runner, a 10 pt font is the same size at scaling 1.0, 1.45 and 2.0 (only pixel-sized fonts
+  change, the other way), and Tk resets the scaling when it lays the window out. So every font
+  size goes through `widgets.pt()`, which multiplies it by `MAC_TEXT` (1.45, a step above
+  Windows' 96/72, since Mac text is larger) on macOS only. Our text uses Helvetica Neue (on
+  every Mac, close to the system font), and Tk's named fonts keep the system font at pt(9)
+  (13 px). The main buttons are as wide as their own longest text there (Aqua pads them
+  widely; at 15 characters each the row cut Assign off at the 1240 px minimum). Even then
+  the row needs 762 px against 727 px of room at 1240, so the Mac's minimum window width is
+  1300 px (`app.min_size`); a Mac with a 1280 px screen couldn't fit the 780 px height
+  anyway.
+  `tests/test_layout.py` checks the window's requested width at the minimum size on each
+  system with a display (macOS CI included; it never redraws, which hangs that runner).
+- The Colors table's `size_columns` runs on every resize of the table and may widen the
+  sidebar, which resizes the table. On macOS Tk can deliver that resize inside the call, so
+  it guards against running inside itself and widens the sidebar at most once per needed
+  width; without that, opening a project on a Mac nested until the stack ran out.
+- Crashes of the program itself (not Python errors) are written to `settings/crash.log` by
+  Python's `faulthandler`, with the Python call stack, for bug reports.
 
 ## Future possibilities
 

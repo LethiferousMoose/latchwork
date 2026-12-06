@@ -5,7 +5,7 @@ blank lines separate paragraphs.
 """
 import tkinter as tk
 
-from .widgets import BG, MONO_FAMILY, UI_FAMILY, vscroll
+from .widgets import BG, MONO_FAMILY, UI_FAMILY, vscroll, pt
 
 TOPICS = [
     ("Getting started", """
@@ -207,7 +207,7 @@ class HelpWindow(tk.Toplevel):
         left = tk.Frame(self, bg=BG)
         left.pack(side="left", fill="y", padx=(12, 6), pady=12)
         self.topics = tk.Listbox(left, width=31, activestyle="none", exportselection=False,
-                                 font=(UI_FAMILY, 10), relief="solid", bd=1,
+                                 font=(UI_FAMILY, pt(10)), relief="solid", bd=1,
                                  highlightthickness=0, selectbackground="#0078D7")
         for name, _ in TOPICS:
             self.topics.insert("end", "  " + name)
@@ -216,13 +216,13 @@ class HelpWindow(tk.Toplevel):
 
         right = tk.Frame(self, bg=BG)
         right.pack(side="left", fill="both", expand=True, padx=(6, 12), pady=12)
-        self.text = tk.Text(right, wrap="word", font=(UI_FAMILY, 10), relief="solid", bd=1,
+        self.text = tk.Text(right, wrap="word", font=(UI_FAMILY, pt(10)), relief="solid", bd=1,
                             padx=16, pady=12, spacing1=2, spacing3=2, cursor="arrow")
         vscroll(right, self.text)
-        self.text.tag_configure("h", font=(UI_FAMILY, 13, "bold"), spacing1=12, spacing3=4)
+        self.text.tag_configure("h", font=(UI_FAMILY, pt(13), "bold"), spacing1=12, spacing3=4)
         self.text.tag_configure("first", spacing1=0)
         self.text.tag_configure("bullet", lmargin1=8, lmargin2=24)
-        self.text.tag_configure("code", font=(MONO_FAMILY, 10), lmargin1=24, lmargin2=24,
+        self.text.tag_configure("code", font=(MONO_FAMILY, pt(10)), lmargin1=24, lmargin2=24,
                                 background="#F3F3F3")
         self.text.tag_configure("p", spacing3=6)
         self.bind("<Escape>", lambda e: self.destroy())
