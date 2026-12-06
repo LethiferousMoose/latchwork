@@ -20,7 +20,6 @@ from latchwork.app import min_size  # noqa: E402
 MIN_W, MIN_H = min_size()
 
 
-
 class LayoutTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -35,18 +34,14 @@ class LayoutTest(unittest.TestCase):
         settings.CRASH_LOG = os.path.join(cls.tmp.name, "crash.log")
         from latchwork import app as lw
         from latchwork.project import Project
-        cls.scalings = [("Tk started", cls.scaling())]
         cls.app = lw.App(cls.root, os.path.join(ROOT, "data", "palette.csv"), remember=False)
-        cls.scalings.append(("app built", cls.scaling()))
         project = Project.from_image_file(os.path.join(ROOT, "examples", "landscape.png"),
                                           os.path.join(cls.tmp.name, "landscape.latchwork"))
         project.suggest(cls.app.yarns, cls.app.palette_name, cls.app.brands, cls.app.weight)
         project.save()
         cls.app.open_project(project.path)
-        cls.scalings.append(("project open", cls.scaling()))
         cls.root.geometry("%dx%d" % (MIN_W, MIN_H))
         cls.root.update_idletasks()
-        cls.scalings.append(("laid out", cls.scaling()))
         # The width the main column gets at the minimum size: the window less the sidebar and
         # its 1 px divider. The key hints wrap to the column's width when the window reports
         # its size, which without a redraw happens at some random moment on macOS and never on
@@ -56,35 +51,7 @@ class LayoutTest(unittest.TestCase):
         cls.root.update_idletasks()
 
     @classmethod
-    def scaling(cls):
-        return float(cls.root.tk.call("tk", "scaling"))
-
-    @classmethod
     def tearDownClass(cls):
-        # Diagnostic (macOS CI once read 1.001 here after the app set 1.451): when does Tk's
-        # scaling change, and do fonts follow? Prints only.
-        from tkinter import font as tkfont
-        from latchwork.widgets import UI_FONT
-        cls.scalings.append(("tests done", cls.scaling()))
-        f = tkfont.Font(root=cls.root, font=UI_FONT)
-        d = tkfont.nametofont("TkDefaultFont", root=cls.root)
-        print("\n  %s scaling: %s" % (sys.platform, ", ".join("%s %.3f" % x for x in cls.scalings)))
-        print("  %s fonts now: UI_FONT 'Better match' %d px, linespace %d; TkDefaultFont %s, "
-              "'Better match' %d px" % (sys.platform, f.measure("Better match"),
-                                        f.metrics("linespace"), d.actual("size"),
-                                        d.measure("Better match")))
-        # Does tk scaling change font sizes here at all? The same fonts, newly made, at three
-        # scalings in one run (points, and pixels as a control that should never change).
-        from latchwork.widgets import UI_FAMILY
-        for value in (1.0, 1.451, 2.0):
-            cls.root.tk.call("tk", "scaling", value)
-            pt = tkfont.Font(root=cls.root, family=UI_FAMILY, size=10)
-            px = tkfont.Font(root=cls.root, family=UI_FAMILY, size=-13)
-            print("  %s at tk scaling %.3f (reads back %.3f): 10 pt 'Better match' %d px, "
-                  "linespace %d | -13 px %d px | TkDefaultFont %d px"
-                  % (sys.platform, value, cls.scaling(), pt.measure("Better match"),
-                     pt.metrics("linespace"), px.measure("Better match"),
-                     d.measure("Better match")))
         cls.root.destroy()
         settings.SETTINGS, settings.CRASH_LOG = cls._saved
         cls.tmp.cleanup()
@@ -94,37 +61,9 @@ class LayoutTest(unittest.TestCase):
         row can't shrink; the comparison panels beside it can (so the window's total requested
         width isn't the test), and the sidebar has a fixed width (its tables scroll)."""
         nav = self.app.assign_main.master
-        inner = self.app.sidebar.winfo_children()
-        print("\n  %s: main column %d px at the minimum; button row %d px %s; window would like "
-              "%d px; sidebar %s px, its contents %d px" % (
-                  sys.platform, self.main_w, nav.winfo_reqwidth(),
-                  [b.winfo_reqwidth() for b in nav.winfo_children()],
-                  self.root.winfo_reqwidth(), self.app.sidebar.cget("width"),
-                  max(w.winfo_reqwidth() for w in inner if w.winfo_manager())))
-        print("  %s: window would like %d px high (minimum %d); key hints on %d line(s)" % (
-            sys.platform, self.root.winfo_reqheight(), MIN_H, len(self.app._hint_split)))
+        print("\n  %s: button row %d px in a %d px main column at %d x %d" % (
+            sys.platform, nav.winfo_reqwidth(), self.main_w, MIN_W, MIN_H))
         self.assertLessEqual(nav.winfo_reqwidth(), self.main_w)
-
-    def test_zz_size_breakdown(self):
-        """Diagnostic, prints only: what every part of the window asks for (width x height),
-        as LAYOUT lines. Widget paths are the same on every system, so the lines of two CI
-        runs (Windows and macOS) can be matched up to see which parts grow where."""
-        def walk(w, depth):
-            kids = w.winfo_children()
-            mgr = w.winfo_manager() or "-"
-            text = ""
-            try:
-                text = str(w.cget("text"))[:24]
-            except tk.TclError:
-                pass
-            print("LAYOUT %s %s %s %d %d %s %a" % (sys.platform, w, w.winfo_class(),
-                                                   w.winfo_reqwidth(), w.winfo_reqheight(),
-                                                   mgr, text))
-            if depth < 6:
-                for k in kids:
-                    if k.winfo_manager():          # skip windows and unmanaged widgets
-                        walk(k, depth + 1)
-        walk(self.root, 0)
 
     def test_size_columns_never_nests(self):
         """On macOS, widening the sidebar delivers the table's <Configure> at once, inside
