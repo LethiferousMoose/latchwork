@@ -1,4 +1,5 @@
-"""Yarn photos: load, average, copy into a palette's swatch folder (Tk does the image work).
+"""Photos: yarn photos (load, average, copy into a palette's swatch folder) and the photo for
+New project from a photo. Tk does the image work.
 
 Only PNG and GIF: that's what Tk reads without extra packages. Where the photo links are kept
 is in palette.py (photos.csv in the palette's swatch folder).
@@ -9,17 +10,28 @@ import tkinter as tk
 
 from . import palette as pal
 from .colormath import average_rgb, suggest_from_photo
+from .pixelart import sniff
 
 MAX_SIDE = 1280     # photos larger than this are shrunk (by whole steps) when they're copied in
 AVERAGE_SIDE = 400  # colors are averaged on a copy shrunk to about this (same result, faster)
+RUG_PHOTO_SIDE = 1000   # New project from a photo works on a copy shrunk to about this
 FILETYPES = [("Photos (PNG, GIF)", "*.png *.gif"), ("PNG", "*.png"), ("GIF", "*.gif")]
 
 
 def load(path, master=None):
     """PhotoImage of a PNG/GIF. Raises ValueError with a readable message when it can't."""
+    only = ("Only PNG and GIF photos can be read. Save a copy as PNG first "
+            "(GIMP, Paint or most photo viewers can).")
     if os.path.splitext(path)[1].lower() not in pal.PHOTO_TYPES:
-        raise ValueError("Only PNG and GIF photos can be read. Save a copy as PNG first "
-                         "(GIMP, Paint or most photo viewers can).")
+        raise ValueError(only)
+    try:
+        with open(path, "rb") as fh:
+            head = fh.read(16)
+    except OSError as e:
+        raise ValueError("Could not read %s\n\n%s" % (os.path.basename(path), e))
+    if sniff(head) == "jpeg":       # a JPEG named .png (phones and websites make these)
+        raise ValueError("%s is really a JPEG, only named .png. %s"
+                         % (os.path.basename(path), only))
     try:
         return tk.PhotoImage(master=master, file=path)
     except tk.TclError as e:
@@ -39,6 +51,19 @@ def pixels(img):
         for c in img.tk.splitlist(row):
             out.append((int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16)))
     return out
+
+
+def rug_photo(path, master=None):
+    """(w, h, pixels, full size) of a photo for New project from a photo. Tk reads it (fast,
+    in C) and shrinks it by whole steps to at most RUG_PHOTO_SIDE; only that copy is read into
+    Python, so a 12-megapixel phone photo takes about a second, not minutes. Tk reads PNG
+    colors as stored, like pixelart (checked: gamma notes are ignored)."""
+    img = load(path, master)
+    full = (img.width(), img.height())
+    f = shrink_factor(img, RUG_PHOTO_SIDE)
+    if f > 1:
+        img = img.subsample(f)
+    return img.width(), img.height(), pixels(img), full
 
 
 def colors(img):
