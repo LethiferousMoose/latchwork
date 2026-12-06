@@ -52,26 +52,33 @@ def font_families(platform=None, installed=None):
 UI_FAMILY, MONO_FAMILY, SYMBOL_FAMILY = font_families()
 TK_FONTS = ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont", "TkCaptionFont",
             "TkSmallCaptionFont", "TkIconFont", "TkTooltipFont")
-# Pixels per point on macOS. Windows at 100% has 96/72 (1.33), which the layout is made for;
-# Mac text is a step larger (its own is 13 px), so 9 pt comes out at 13 px there.
-MAC_SCALING = 1.45
+# Font sizes are written for Windows, where 1 pt is 96/72 pixels (9 pt = 12 px). On macOS
+# Tk draws 1 pt as 1 pixel whatever `tk scaling` says (measured in CI: a 10 pt font is the
+# same size at scaling 1.0, 1.45 and 2.0, and Tk resets the scaling at layout anyway), so
+# our text came out a quarter smaller. There every size is multiplied by MAC_TEXT instead:
+# a step above Windows' 96/72, since Mac text is larger (9 pt is 13 px).
+MAC_TEXT = 1.45
+
+
+def pt(size, platform=None):
+    """A font size written for Windows, for this system."""
+    if (platform or sys.platform) == "darwin":
+        return int(round(size * MAC_TEXT))
+    return size
 
 
 def use_ui_fonts(root):
     """Make sizes and Tk's own named fonts (ttk buttons, tabs, tables, menus, entries) as on
     Windows, where they are the UI family at 9 pt, not bold (Windows already is).
     - Linux: its defaults are 10 pt, headings and captions bold.
-    - macOS: Tk counts 1 pt as 1 pixel (72 per inch), so our 9 pt text was 9 px, while its
-      widgets use the 13 pt system font with wider buttons, which then overflowed. Points get
-      a little more than Windows' size there (Mac text is larger), and the widgets 9 pt (13 px)
-      in the system font."""
+    - macOS: its widgets use the 13 pt system font with wide buttons, which overflowed; they
+      get the system font at pt(9) (13 px; see MAC_TEXT for why not tk scaling)."""
     if sys.platform == "win32":
         return
     if sys.platform == "darwin":
-        root.tk.call("tk", "scaling", MAC_SCALING)
         for name in TK_FONTS:
-            tkfont.nametofont(name, root=root).configure(size=9, weight="normal")
-        tkfont.nametofont("TkFixedFont", root=root).configure(family=MONO_FAMILY, size=10)
+            tkfont.nametofont(name, root=root).configure(size=pt(9), weight="normal")
+        tkfont.nametofont("TkFixedFont", root=root).configure(family=MONO_FAMILY, size=pt(10))
         return
     for name in TK_FONTS:
         tkfont.nametofont(name, root=root).configure(family=UI_FAMILY, size=9, weight="normal")
@@ -80,9 +87,9 @@ def use_ui_fonts(root):
     ttk.Style(root).configure("Treeview.Heading", padding=(4, 1))
 
 
-UI_FONT = (UI_FAMILY, 10)
-SMALL_FONT = (UI_FAMILY, 9)   # hints, notes, secondary text
-VALUE_FONT = (MONO_FAMILY, 11)
+UI_FONT = (UI_FAMILY, pt(10))
+SMALL_FONT = (UI_FAMILY, pt(9))   # hints, notes, secondary text
+VALUE_FONT = (MONO_FAMILY, pt(11))
 NOTE_GREY, NOTE_RED = "#777", "#C62828"
 
 
@@ -196,7 +203,7 @@ class Tooltip:
         box.columnconfigure(1, weight=1)   # a long title widens the text, not the swatches
         head = None
         if title:
-            head = tk.Label(box, text=title, font=(UI_FAMILY, 9, "bold"), bg=self.BG,
+            head = tk.Label(box, text=title, font=(UI_FAMILY, pt(9), "bold"), bg=self.BG,
                             anchor="w", justify="left")
             head.grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 3))
         for r, (swatches, text) in enumerate(rows, start=1):
@@ -205,7 +212,7 @@ class Tooltip:
             for hx in swatches:
                 tk.Frame(sw, bg=hx, width=14, height=12, highlightthickness=1,
                          highlightbackground="#888").pack(side="left", padx=(0, 2))
-            tk.Label(box, text=text, font=(UI_FAMILY, 9), bg=self.BG, anchor="w",
+            tk.Label(box, text=text, font=(UI_FAMILY, pt(9)), bg=self.BG, anchor="w",
                      justify="left").grid(row=r, column=1, sticky="w")
         tip.update_idletasks()
         self._title_h = (head.winfo_reqheight() + 3 if head else 0) + 14   # + box padding
@@ -378,11 +385,11 @@ class StatCard(tk.Frame):
         super().__init__(parent, bg=PANEL_BG, bd=1, relief="solid", padx=14, pady=5,
                          width=width, height=92)
         self.pack_propagate(False)
-        tk.Label(self, text=caption, font=(UI_FAMILY, 9), bg=PANEL_BG, fg="#666",
+        tk.Label(self, text=caption, font=(UI_FAMILY, pt(9)), bg=PANEL_BG, fg="#666",
                  anchor="w").pack(fill="x")
-        self.value = tk.Label(self, font=(UI_FAMILY, 18, "bold"), bg=PANEL_BG, anchor="w")
+        self.value = tk.Label(self, font=(UI_FAMILY, pt(18), "bold"), bg=PANEL_BG, anchor="w")
         self.value.pack(fill="x")
-        self.note = tk.Label(self, font=(UI_FAMILY, 9), bg=PANEL_BG, fg="#555", anchor="w")
+        self.note = tk.Label(self, font=(UI_FAMILY, pt(9)), bg=PANEL_BG, fg="#555", anchor="w")
         self.note.pack(fill="x")
 
     def set(self, value, note="", color="#222222"):
@@ -456,7 +463,7 @@ class ColorPanel(tk.Frame):
         self._resize_job = None
         self.columnconfigure(1, weight=1)
         for row, name in enumerate("RGBLCh"):
-            tk.Label(self, text=name, font=(UI_FAMILY, 10, "bold"), bg=PANEL_BG, width=2,
+            tk.Label(self, text=name, font=(UI_FAMILY, pt(10), "bold"), bg=PANEL_BG, width=2,
                      anchor="w").grid(row=row, column=0, sticky="w")
             bar = tk.Canvas(self, width=bar_w, height=BAR_H + MARK_H, bg=PANEL_BG,
                             highlightthickness=0)
@@ -465,7 +472,7 @@ class ColorPanel(tk.Frame):
                            relief="sunken", bd=1, padx=4)
             val.grid(row=row, column=2, sticky="e")
             if deltas or delta_space:
-                d = tk.Label(self, font=(MONO_FAMILY, 10), bg=PANEL_BG, width=6, anchor="e",
+                d = tk.Label(self, font=(MONO_FAMILY, pt(10)), bg=PANEL_BG, width=6, anchor="e",
                              padx=3)
                 d.grid(row=row, column=3, sticky="e", padx=(6, 0))
                 if deltas:
@@ -481,13 +488,13 @@ class ColorPanel(tk.Frame):
             tk.Label(html, text="HTML notation", font=UI_FONT, bg=PANEL_BG).grid(row=0, column=0)
         else:
             required_label(html, "HTML notation", PANEL_BG).grid(row=0, column=0)
-        self.entry = ttk.Entry(html, textvariable=hex_var, font=(MONO_FAMILY, 12), width=9,
+        self.entry = ttk.Entry(html, textvariable=hex_var, font=(MONO_FAMILY, pt(12)), width=9,
                                state="normal" if editable else "readonly")
         self.entry.grid(row=0, column=1, padx=8)
         if on_copy:
             ttk.Button(html, text="Copy", width=6, command=on_copy).grid(row=0, column=2)
         # width=1: the message uses the room that's there and never widens the panel
-        self.status = tk.Label(html, text="", font=(UI_FAMILY, 9), bg=PANEL_BG, fg="#B00020",
+        self.status = tk.Label(html, text="", font=(UI_FAMILY, pt(9)), bg=PANEL_BG, fg="#B00020",
                                width=1, anchor="w")
         self.status.grid(row=0, column=3, sticky="ew", padx=4)
         self.note = None

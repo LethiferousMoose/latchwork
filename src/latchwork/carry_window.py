@@ -5,7 +5,7 @@ from tkinter import ttk
 
 from .palette import label as yarn_label
 from .widgets import (BG, SMALL_FONT, UI_FAMILY, UI_FONT, ProjectList, TreeSort, names,
-                      swatch_image, value_tip, vscroll)
+                      swatch_image, value_tip, vscroll, pt)
 
 FROM = "From "   # "Yarn for selected" choice that takes every selected color's yarn from a project
 
@@ -97,7 +97,7 @@ class CarryDialog(tk.Toplevel):
         # one line each (width=1: long text is cut rather than widening the window)
         self.details = tk.Label(self, bg=BG, font=SMALL_FONT, fg="#555", anchor="w", width=1)
         self.details.pack(side="bottom", fill="x")
-        self.summary = tk.Label(self, bg=BG, font=(UI_FAMILY, 10, "bold"), anchor="w",
+        self.summary = tk.Label(self, bg=BG, font=(UI_FAMILY, pt(10), "bold"), anchor="w",
                                 width=1)
         self.summary.pack(side="bottom", fill="x", pady=(8, 0))
         self.keep_missing = tk.BooleanVar(value=True)
