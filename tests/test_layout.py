@@ -106,7 +106,7 @@ class LayoutTest(unittest.TestCase):
                 text = str(w.cget("text"))[:24]
             except tk.TclError:
                 pass
-            print("LAYOUT %s %s %s %d %d %s %r" % (sys.platform, w, w.winfo_class(),
+            print("LAYOUT %s %s %s %d %d %s %a" % (sys.platform, w, w.winfo_class(),
                                                    w.winfo_reqwidth(), w.winfo_reqheight(),
                                                    mgr, text))
             if depth < 6:
