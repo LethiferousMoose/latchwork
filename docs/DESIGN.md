@@ -396,7 +396,10 @@ default size is used.
   Windows' 96/72, since Mac text is larger) on macOS only. Our text uses Helvetica Neue (on
   every Mac, close to the system font), and Tk's named fonts keep the system font at pt(9)
   (13 px). The main buttons are as wide as their own longest text there (Aqua pads them
-  widely; at 15 characters each the row cut Assign off at the 1240 px minimum).
+  widely; at 15 characters each the row cut Assign off at the 1240 px minimum). Even then
+  the row needs 762 px against 727 px of room at 1240, so the Mac's minimum window width is
+  1300 px (`app.min_size`); a Mac with a 1280 px screen couldn't fit the 780 px height
+  anyway.
   `tests/test_layout.py` checks the window's requested width at the minimum size on each
   system with a display (macOS CI included; it never redraws, which hangs that runner).
 - The Colors table's `size_columns` runs on every resize of the table and may widen the

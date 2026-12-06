@@ -29,6 +29,13 @@ from .widgets import (BG, SYMBOL_FAMILY, UI_FAMILY, UI_FONT, ColorPanel, FitText
 COMPARE_BAR_W = 140   # channel bars in the comparison at least; they grow with the window
 
 
+def min_size(platform=None):
+    """The main window's minimum size. macOS needs 60 px more width: Aqua pads buttons
+    widely, so the main button row needs 762 px there (636 on Windows; measured in CI by
+    tests/test_layout.py). Macs with a 1280 px screen couldn't fit the 780 px height anyway."""
+    return (1300, 780) if (platform or sys.platform) == "darwin" else (1240, 780)
+
+
 
 def remembered_project():
     path = read_settings().get("project")
@@ -192,7 +199,7 @@ class App:
         self._cycle = 0      # position in that order that N last jumped to
         root.title("Latchwork")
         root.configure(bg=BG)
-        root.minsize(1240, 780)
+        root.minsize(*min_size())
         self._normal_geometry = None   # the main window's size and place when not maximized
         if remember:
             self._restore_main_window()
@@ -282,7 +289,7 @@ class App:
     def nav_button_width(self, texts):
         """Width in characters of a main button that can show `texts`. On macOS, Aqua pads
         buttons widely, so six buttons of 15 characters made the row 816 px and cut Assign off
-        at the 1240 px minimum (measured in CI). There each button is as wide as its own longest
+        at the minimum width (measured in CI). There each button is as wide as its own longest
         text (not all one size, but none changes size when its text does), with tight padding
         (Nav.TButton) and 1 px gaps."""
         if self.root.tk.call("tk", "windowingsystem") != "aqua":

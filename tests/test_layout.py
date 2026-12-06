@@ -15,8 +15,10 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 import tkinter as tk  # noqa: E402
 
 from latchwork import settings  # noqa: E402
+from latchwork.app import min_size  # noqa: E402
 
-MIN_W, MIN_H = 1240, 780
+MIN_W, MIN_H = min_size()
+
 
 
 class LayoutTest(unittest.TestCase):
