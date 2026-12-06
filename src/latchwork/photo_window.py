@@ -157,7 +157,7 @@ class PhotoDialog(tk.Toplevel):
         self.dither_var = tk.StringVar(value=DITHER_NAMES.get(saved["dither"], "None"))
         self.strength_var = tk.DoubleVar(value=float(saved["strength"]))
         f = row(1, "Width")
-        spin(f, self.width_var, from_=MIN_WIDTH, to=MAX_WIDTH)
+        self.width_spin = spin(f, self.width_var, from_=MIN_WIDTH, to=MAX_WIDTH)
         tk.Label(f, text="holes", font=UI_FONT, bg=BG, fg="#555").pack(side="left", padx=6)
         f = row(2, "Height")
         self.height_label = tk.Label(f, font=UI_FONT, bg=BG)
@@ -259,19 +259,24 @@ class PhotoDialog(tk.Toplevel):
         bt.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(14, 0))
         self.note = tk.Label(bt, font=SMALL_FONT, bg=BG, fg="#555", anchor="w")
         self.note.pack(side="left")
-        ttk.Button(bt, text="Cancel", width=12, command=self.destroy).pack(side="right")
-        self.save_btn = ttk.Button(bt, text="Save image...", width=14, command=self.save_image)
-        self.save_btn.pack(side="right", padx=6)
+        # made left to right, so Tab visits them in reading order; packed from the right
         self.start_btn = ttk.Button(bt, text="Start project...", width=16, default="active",
                                     command=self.accept)
+        self.save_btn = ttk.Button(bt, text="Save image...", width=14, command=self.save_image)
+        cancel = ttk.Button(bt, text="Cancel", width=12, command=self.destroy)
+        cancel.pack(side="right")
+        self.save_btn.pack(side="right", padx=6)
         self.start_btn.pack(side="right")
 
         self.bind("<Escape>", lambda e: self.destroy())
+        self.bind("<Return>", self.on_return)
         self.refresh_brands()
         self.on_strength(redraw=False)
         self.recompute()
         center_on(self, parent)
         self.grab_set()
+        self.width_spin.focus_set()
+        self.width_spin.selection_range(0, "end")
         self.wait_window()
 
     # ---------- settings
@@ -495,7 +500,22 @@ class PhotoDialog(tk.Toplevel):
         self.remember()
         self.note.config(text="Saved %s" % os.path.basename(out))
 
+    def on_return(self, event):
+        """Enter presses the focused button; in a number box it redraws now (typing a width
+        and pressing Enter means "show me", not "done"); anywhere else, Start project."""
+        if isinstance(event.widget, ttk.Button):
+            event.widget.invoke()
+        elif isinstance(event.widget, ttk.Spinbox):
+            if self._job:
+                self.after_cancel(self._job)
+            self.recompute()
+        else:
+            self.accept()
+
     def accept(self):
+        if self._job:                 # a value typed just now: use it, not the last picture
+            self.after_cancel(self._job)
+            self.recompute()
         if not self._knots:
             return
         w, h, knots, picked = self._knots
