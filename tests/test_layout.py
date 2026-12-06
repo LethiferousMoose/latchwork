@@ -94,6 +94,27 @@ class LayoutTest(unittest.TestCase):
             [b.winfo_reqwidth() for b in nav.winfo_children()]))
         self.assertLessEqual(wants, MIN_W)
 
+    def test_zz_size_breakdown(self):
+        """Diagnostic, prints only: what every part of the window asks for (width x height),
+        as LAYOUT lines. Widget paths are the same on every system, so the lines of two CI
+        runs (Windows and macOS) can be matched up to see which parts grow where."""
+        def walk(w, depth):
+            kids = w.winfo_children()
+            mgr = w.winfo_manager() or "-"
+            text = ""
+            try:
+                text = str(w.cget("text"))[:24]
+            except tk.TclError:
+                pass
+            print("LAYOUT %s %s %s %d %d %s %r" % (sys.platform, w, w.winfo_class(),
+                                                   w.winfo_reqwidth(), w.winfo_reqheight(),
+                                                   mgr, text))
+            if depth < 6:
+                for k in kids:
+                    if k.winfo_manager():          # skip windows and unmanaged widgets
+                        walk(k, depth + 1)
+        walk(self.root, 0)
+
     def test_size_columns_never_nests(self):
         """On macOS, widening the sidebar delivers the table's <Configure> at once, inside
         size_columns, which used to nest until the stack ran out. Simulate that: configure()
