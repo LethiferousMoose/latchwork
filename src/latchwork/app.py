@@ -276,6 +276,20 @@ class App:
         self.root.destroy()
 
     # ---------- layout ----------
+    NAV_WIDTH = 15   # characters: the main buttons, all one size (Windows and Linux)
+
+    def nav_button_width(self, texts):
+        """Width in characters of a main button that can show `texts`. On macOS, Aqua pads
+        buttons widely and text is larger, so six buttons of 15 characters made the row 816 px
+        and cut Assign off at the 1240 px minimum (measured in CI). There each button is as wide
+        as its own longest text plus one character instead: not all one size, but none changes
+        size when its text does."""
+        if self.root.tk.call("tk", "windowingsystem") != "aqua":
+            return self.NAV_WIDTH
+        font = tkfont.nametofont("TkDefaultFont", root=self.root)
+        zero = max(1, font.measure("0"))
+        return min(self.NAV_WIDTH, -(-max(font.measure(t) for t in texts) // zero) + 1)
+
     def _build_menu(self):
         bar = tk.Menu(self.root)
         file_menu = tk.Menu(bar, tearoff=False)
@@ -405,11 +419,15 @@ class App:
         # Buttons keep one size, centered (keys are in the hint bar below, so they stay short).
         nav = tk.Frame(r, bg=BG)
         nav.grid(row=4, column=0, columnspan=2, pady=6)
-        buttons = [ttk.Button(nav, text=text, width=15, command=cmd) for text, cmd in (
-            ("◀  Lighter", lambda: self.step(-1)), ("Darker  ▶", lambda: self.step(1)),
-            ("▲ Better match", lambda: self.cycle_match(-1)),
-            ("Next match ▼", lambda: self.cycle_match(1)),
-            ("Grayscale", self.toggle_gray), ("Assign", self.assign))]
+        # every text a button can show (the first is its starting text)
+        labels = ((("◀  Lighter",), lambda: self.step(-1)),
+                  (("Darker  ▶",), lambda: self.step(1)),
+                  (("▲ Better match",), lambda: self.cycle_match(-1)),
+                  (("Next match ▼",), lambda: self.cycle_match(1)),
+                  (("Grayscale", "✓ Grayscale on"), self.toggle_gray),
+                  (("Assign", "✓ Assigned", "Reassign"), self.assign))
+        buttons = [ttk.Button(nav, text=texts[0], width=self.nav_button_width(texts),
+                              command=cmd) for texts, cmd in labels]
         self.gray_btn, self.assign_main = buttons[4], buttons[5]
         for b in buttons:
             b.pack(side="left", padx=3)
