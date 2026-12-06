@@ -15,6 +15,7 @@ from .pixelart import sniff
 MAX_SIDE = 1280     # photos larger than this are shrunk (by whole steps) when they're copied in
 AVERAGE_SIDE = 400  # colors are averaged on a copy shrunk to about this (same result, faster)
 RUG_PHOTO_SIDE = 1000   # New project from a photo works on a copy shrunk to about this
+RUG_PHOTO_MAX_PIXELS = 50000000   # ... and refuses bigger photos (Tk holds the whole photo)
 FILETYPES = [("Photos (PNG, GIF)", "*.png *.gif"), ("PNG", "*.png"), ("GIF", "*.gif")]
 
 
@@ -53,11 +54,36 @@ def pixels(img):
     return out
 
 
+def header_size(path):
+    """(width, height) from a PNG or GIF header without loading the image, or None."""
+    try:
+        with open(path, "rb") as fh:
+            head = fh.read(24)
+    except OSError:
+        return None
+    kind = sniff(head)
+    if kind == "png" and head[12:16] == b"IHDR":
+        return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+    if kind == "gif" and len(head) >= 10:
+        return int.from_bytes(head[6:8], "little"), int.from_bytes(head[8:10], "little")
+    return None
+
+
 def rug_photo(path, master=None):
     """(w, h, pixels, full size) of a photo for New project from a photo. Tk reads it (fast,
     in C) and shrinks it by whole steps to at most RUG_PHOTO_SIDE; only that copy is read into
     Python, so a 12-megapixel phone photo takes about a second, not minutes. Tk reads PNG
-    colors as stored, like pixelart (checked: gamma notes are ignored)."""
+    colors as stored, like pixelart (checked: gamma notes are ignored).
+
+    Tk has to hold the whole photo while it shrinks it (4 bytes a pixel), so a photo over
+    RUG_PHOTO_MAX_PIXELS is refused before it's loaded: its size is in the file's header."""
+    size = header_size(path)
+    if size and size[0] * size[1] > RUG_PHOTO_MAX_PIXELS:
+        raise ValueError(
+            "This photo is %s × %s pixels (%d megapixels), too big to load. Save a smaller "
+            "copy, under %d megapixels, first; a rug needs only a tiny fraction of that."
+            % (format(size[0], ","), format(size[1], ","), size[0] * size[1] // 1000000,
+               RUG_PHOTO_MAX_PIXELS // 1000000))
     img = load(path, master)
     full = (img.width(), img.height())
     f = shrink_factor(img, RUG_PHOTO_SIDE)
