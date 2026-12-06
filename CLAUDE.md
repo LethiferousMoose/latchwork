@@ -40,6 +40,8 @@ tidied so others can use it too. Keep it simple.
   trackers on). Main window and palette manager use a palette copy without photos (what a new
   user gets); the texture shot (larger view, 720×560, Yarn preview + Texture, nothing
   highlighted) and the yarn dialog (editing Light Blue, Loops & Threads) use my photos.
+  The photo window (New project from a photo) uses `Fiona.png` (my dog, fine to publish),
+  the real palette, default size 1180×700 and default settings, nothing selected.
   The carry-over dialog uses two
   earlier rugs from the demo image and the demo with a small house added (two new colors).
 
