@@ -283,6 +283,7 @@ class ProjectPanel(tk.Frame):
         self._color_order = {c.hex: i for i, c in enumerate(project.colors)}
         self.color_sort.state = None
         self.plan_sort.state = None
+        self._width_for = None   # size the sidebar afresh for this project's table
         self.refresh_rows()   # also fills the plan
         self.color_sort.set(sort.get("colors"))
         self.plan_sort.set(sort.get("plan"))
