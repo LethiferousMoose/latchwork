@@ -1,6 +1,7 @@
 """New project from a photo: the photo shrunk to the rug's size in the yarns that fit it best,
 plainly or dithered (the math is in photo.py)."""
 import os
+import re
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
@@ -23,6 +24,13 @@ SETTINGS_KEY = "photo_project"      # remembered between photos (not the exclude
 REDRAW_MS = 250                     # a change redraws this long after the last keystroke
 BOX_W, BOX_H = 330, 270             # the pictures' boxes at their smallest
 NO_BRAND = "(no brand)"
+
+
+def file_stem(name):
+    """A file name's stem in lower case with hyphens ("My Dog_2.png" -> "my-dog-2"), so the
+    suggested name works on every system."""
+    stem = re.sub(r"[\W_]+", "-", os.path.splitext(name)[0].lower()).strip("-")
+    return stem or "photo"
 
 
 def _fit_photo(w, h, pixels, box_w, box_h):
@@ -474,7 +482,7 @@ class PhotoDialog(tk.Toplevel):
         folder, name = os.path.split(self.path)
         out = filedialog.asksaveasfilename(
             parent=self, title="Save the yarn picture as", initialdir=folder,
-            initialfile=free_name(folder, os.path.splitext(name)[0] + " in yarn.png"),
+            initialfile=free_name(folder, file_stem(name) + "-yarn.png"),
             defaultextension=".png", filetypes=[("PNG", "*.png")])
         if not out:
             return
