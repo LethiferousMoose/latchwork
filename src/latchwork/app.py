@@ -281,15 +281,15 @@ class App:
 
     def nav_button_width(self, texts):
         """Width in characters of a main button that can show `texts`. On macOS, Aqua pads
-        buttons widely and text is larger, so six buttons of 15 characters made the row 816 px
-        and cut Assign off at the 1240 px minimum (measured in CI). There each button is as wide
-        as its own longest text plus one character instead: not all one size, but none changes
-        size when its text does."""
+        buttons widely, so six buttons of 15 characters made the row 816 px and cut Assign off
+        at the 1240 px minimum (measured in CI). There each button is as wide as its own longest
+        text (not all one size, but none changes size when its text does), with tight padding
+        (Nav.TButton) and 1 px gaps."""
         if self.root.tk.call("tk", "windowingsystem") != "aqua":
             return self.NAV_WIDTH
         font = tkfont.nametofont("TkDefaultFont", root=self.root)
         zero = max(1, font.measure("0"))
-        return min(self.NAV_WIDTH, -(-max(font.measure(t) for t in texts) // zero) + 1)
+        return min(self.NAV_WIDTH, -(-max(font.measure(t) for t in texts) // zero))
 
     def _build_menu(self):
         bar = tk.Menu(self.root)
@@ -427,11 +427,15 @@ class App:
                   (("Next match ▼",), lambda: self.cycle_match(1)),
                   (("Grayscale", "✓ Grayscale on"), self.toggle_gray),
                   (("Assign", "✓ Assigned", "Reassign"), self.assign))
+        aqua = self.root.tk.call("tk", "windowingsystem") == "aqua"
+        if aqua:   # see nav_button_width
+            ttk.Style(self.root).configure("Nav.TButton", padding=(2, 0))
         buttons = [ttk.Button(nav, text=texts[0], width=self.nav_button_width(texts),
-                              command=cmd) for texts, cmd in labels]
+                              style="Nav.TButton" if aqua else "TButton", command=cmd)
+                   for texts, cmd in labels]
         self.gray_btn, self.assign_main = buttons[4], buttons[5]
         for b in buttons:
-            b.pack(side="left", padx=3)
+            b.pack(side="left", padx=1 if aqua else 3)
 
         self.strip = tk.Canvas(r, height=96, bg=BG, highlightthickness=0)
         self.strip.grid(row=5, column=0, columnspan=2, sticky="ew", padx=16, pady=(6, 0))

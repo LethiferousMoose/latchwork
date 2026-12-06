@@ -89,6 +89,9 @@ class LayoutTest(unittest.TestCase):
               "tk scaling %.3f" % (sys.platform, wants, MIN_W, nav.winfo_reqwidth(),
                                    self.app.sidebar.cget("width"),
                                    float(self.root.tk.call("tk", "scaling"))))
+        print("  %s: window wants %d px high (minimum %d); buttons %s px wide" % (
+            sys.platform, self.root.winfo_reqheight(), MIN_H,
+            [b.winfo_reqwidth() for b in nav.winfo_children()]))
         self.assertLessEqual(wants, MIN_W)
 
     def test_size_columns_never_nests(self):
