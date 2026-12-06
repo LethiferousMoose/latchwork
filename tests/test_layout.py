@@ -45,6 +45,13 @@ class LayoutTest(unittest.TestCase):
         cls.root.geometry("%dx%d" % (MIN_W, MIN_H))
         cls.root.update_idletasks()
         cls.scalings.append(("laid out", cls.scaling()))
+        # The width the main column gets at the minimum size: the window less the sidebar and
+        # its 1 px divider. The key hints wrap to the column's width when the window reports
+        # its size, which without a redraw happens at some random moment on macOS and never on
+        # Windows: lay them out at this width on every system, as the real app would.
+        cls.main_w = MIN_W - int(cls.app.sidebar.cget("width")) - 1
+        cls.app.layout_hints(cls.main_w)
+        cls.root.update_idletasks()
 
     @classmethod
     def scaling(cls):
@@ -81,18 +88,20 @@ class LayoutTest(unittest.TestCase):
         cls.tmp.cleanup()
 
     def test_fits_minimum_width(self):
-        """Everything (sidebar, comparison, the button row up to Assign) asks for no more width
-        than the window has at its minimum, so nothing is cut off at the right."""
+        """At the minimum size the main button row (up to Assign) fits the main column. The
+        row can't shrink; the comparison panels beside it can (so the window's total requested
+        width isn't the test), and the sidebar has a fixed width (its tables scroll)."""
         nav = self.app.assign_main.master
-        wants = self.root.winfo_reqwidth()
-        print("\n  %s: window wants %d px wide (minimum %d); button row %d px; sidebar %s px; "
-              "tk scaling %.3f" % (sys.platform, wants, MIN_W, nav.winfo_reqwidth(),
-                                   self.app.sidebar.cget("width"),
-                                   float(self.root.tk.call("tk", "scaling"))))
-        print("  %s: window wants %d px high (minimum %d); buttons %s px wide" % (
-            sys.platform, self.root.winfo_reqheight(), MIN_H,
-            [b.winfo_reqwidth() for b in nav.winfo_children()]))
-        self.assertLessEqual(wants, MIN_W)
+        inner = self.app.sidebar.winfo_children()
+        print("\n  %s: main column %d px at the minimum; button row %d px %s; window would like "
+              "%d px; sidebar %s px, its contents %d px" % (
+                  sys.platform, self.main_w, nav.winfo_reqwidth(),
+                  [b.winfo_reqwidth() for b in nav.winfo_children()],
+                  self.root.winfo_reqwidth(), self.app.sidebar.cget("width"),
+                  max(w.winfo_reqwidth() for w in inner if w.winfo_manager())))
+        print("  %s: window would like %d px high (minimum %d); key hints on %d line(s)" % (
+            sys.platform, self.root.winfo_reqheight(), MIN_H, len(self.app._hint_split)))
+        self.assertLessEqual(nav.winfo_reqwidth(), self.main_w)
 
     def test_zz_size_breakdown(self):
         """Diagnostic, prints only: what every part of the window asks for (width x height),
