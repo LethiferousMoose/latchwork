@@ -80,13 +80,15 @@ class ProjectPanel(tk.Frame):
         tk.Label(self.welcome, text="No project open", font=(UI_FAMILY, 16, "bold"),
                  bg=BG).pack(anchor="w")
         tk.Label(self.welcome, bg=BG, fg="#555", justify="left", wraplength=IMG_W,
-                 font=UI_FONT, text="Start a rug from a pixel-art image (PNG, GIF or BMP), or open a "
-                                    "saved .latchwork project. You can also match single colors "
-                                    "on the right without a project.").pack(anchor="w", pady=(4, 12))
+                 font=UI_FONT, text="Start a rug from a pixel-art image (PNG, GIF or BMP) or a "
+                                    "photo, or open a saved .latchwork project. You can also "
+                                    "match single colors on the right without a "
+                                    "project.").pack(anchor="w", pady=(4, 12))
         start = tk.Frame(self.welcome, bg=BG)
         start.pack(anchor="w")
         for row, (text, keys, cmd) in enumerate((
                 ("New project from image...", "Ctrl+N", app.new_project),
+                ("New project from a photo...", "", app.new_project_from_photo),
                 ("Open project...", "Ctrl+O", app.open_project))):
             ttk.Button(start, text=text, width=28, command=cmd).grid(
                 row=row, column=0, sticky="ew", ipady=3, pady=3)
