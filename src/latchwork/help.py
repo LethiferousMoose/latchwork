@@ -13,6 +13,7 @@ TOPICS = [
 Latchwork takes a pixel-art image to a finished latch-hook pattern:
 
 - File → New project from image (PNG, GIF or BMP; not JPEG, which blurs pixel art into extra colors). The image is stored inside the .latchwork file, so moving or deleting the original never breaks a project.
+- File → New project from a photo: a photo shrunk to rug size in the yarns that fit it best, plain or dithered (see that topic).
 - Carry over: a new project can start from earlier rugs' assignments (the open project is offered first). Colors with exactly the same hex get the same yarn, marked "carried over"; every other color is matched as usual. The table lists what will be carried; when earlier rugs disagree on a color (highlighted), select it and pick under "Yarn for selected" (select several to take them all from one rug). Also under File → Carry over assignments, which only fills colors not assigned yet.
 - Assign from yarn image (File): for a rug you patterned before Latchwork. Start a project from the original art, then pick your old yarn image: the same picture, same size, recolored with exact yarn colors. Every color whose pixels all show one yarn's color gets that yarn; a summary first lists what it will assign or replace and the colors it leaves alone (mixed colors there, a color that isn't a yarn, or transparent).
 - Colors tab: every image color with its knot count, lightest first. Click a row (or a pixel in the image) to make it the target.
@@ -24,6 +25,27 @@ Latchwork takes a pixel-art image to a finished latch-hook pattern:
 Projects save automatically on every change. Edit → Undo (Ctrl+Z) takes back assignments.
 
 Help → About Latchwork shows the version and build.
+"""),
+    ("New project from a photo", """
+# New project from a photo
+File → New project from a photo turns a photo into a rug: shrunk to the size you choose, in the yarns that fit it best. Pixel art doesn't need this; use New project from image for it.
+
+Only PNG and GIF photos can be read (save a JPEG as PNG first). Photos over 50 megapixels are refused; a rug needs only a tiny fraction of that.
+
+# Settings
+- Width: holes across. Height follows the photo's shape; the size in inches comes from Holes per inch.
+- Maximum colors: how many yarns it may use (16 to start). It picks the ones that cover the photo best, measured the same way as matching (lightness first). With fewer yarns available than the maximum, it uses all of them and says so.
+- Dither: None gives every knot its nearest yarn: flat areas, like posterized. Floyd–Steinberg and Riemersma mix neighboring knots to fake shades you have no yarn for; Riemersma's mix is less regular.
+- Strength: how much of the mixing to do. 100% is the most faithful from a distance but scatters single knots everywhere, which is slow to hook; 50% is a good start.
+
+The window remembers your settings for the next photo.
+
+# Yarns and brands
+The Yarns table lists the picked yarns, most knots first. Exclude a yarn you don't want (or don't have) and the next best one takes its place; Include puts it back. The Brands table leaves whole brands out the same way; excluded brands are remembered, excluded yarns are for this photo only.
+
+# Finishing
+- Start project... asks where to save it and opens it like any project, with every color already assigned to its picked yarn (un-assign to see the usual suggestion). The holes per inch go into the project's canvas settings.
+- Save image... saves the yarn picture as a PNG, one pixel per knot.
 """),
     ("How matching works", """
 # How matching works

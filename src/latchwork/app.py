@@ -10,6 +10,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from . import palette as pal
 from . import pattern
+from . import photos
 from . import pixelart
 from . import plan as pl
 from .colormath import (DEFAULT_COLOR_WEIGHT, gray_for_lightness, match_order, parse_hex,
@@ -19,6 +20,7 @@ from .carry_window import CarryDialog
 from .shared_window import SharedListDialog
 from .help import TOPICS as help_topics, open_help
 from .palette_window import PaletteWindow
+from .photo_window import PhotoDialog
 from .project import EXTENSION, MANY_COLORS, Project
 from .project_panel import ProjectPanel
 from .settings import DATA_DIR, DEFAULT_PALETTE, read_settings, translocated, write_settings
@@ -280,6 +282,8 @@ class App:
         file_menu = tk.Menu(bar, tearoff=False)
         file_menu.add_command(label="New project from image...", accelerator="Ctrl+N",
                               command=self.new_project)
+        file_menu.add_command(label="New project from a photo...",
+                              command=self.new_project_from_photo)
         file_menu.add_command(label="Open project...", accelerator="Ctrl+O",
                               command=self.open_project)
         self.recent_menu = tk.Menu(file_menu, tearoff=False, postcommand=self._fill_recent)
@@ -769,6 +773,47 @@ class App:
         earlier = [self.project.path] if self.project else []
         self._apply_carry(CarryDialog(self.root, self, project, earlier, skip_text="Skip").result,
                           project)
+        project.suggest(self.yarns, self.palette_name, self.brands, self.weight)
+        if self.save_project(project):
+            self.show_project(project)
+
+    def new_project_from_photo(self):
+        """A photo shrunk to the rug's size in the yarns that fit it best (photo_window), as a
+        new project with every color already assigned to its yarn."""
+        title = "New project from a photo"
+        if not self.yarns:
+            messagebox.showerror(title, "The palette has no active yarns to make the rug from.")
+            return
+        img_path = filedialog.askopenfilename(
+            title="New project: choose the photo", filetypes=photos.FILETYPES)
+        if not img_path:
+            return
+        try:
+            loaded = photos.rug_photo(img_path, self.root)
+        except ValueError as e:
+            messagebox.showerror(title, str(e))
+            return
+        result = PhotoDialog(self.root, self, img_path, loaded).result
+        if not result:
+            return
+        folder, name = os.path.split(img_path)
+        path = filedialog.asksaveasfilename(
+            title="Save the new project as", initialdir=folder,
+            initialfile=free_name(folder, os.path.splitext(name)[0] + EXTENSION),
+            defaultextension=EXTENSION,
+            filetypes=[("Latchwork project", "*" + EXTENSION)])
+        if not path:
+            return
+        project = Project.from_image_bytes(pixelart.encode_png(result["image"]),
+                                           os.path.splitext(name)[0] + ".png", path)
+        project.settings.update(read_settings().get("canvas_defaults") or {})
+        project.settings["holes_per_inch"] = result["holes_per_inch"]
+        by_hex = {}
+        for y in result["yarns"]:
+            by_hex.setdefault(y.hex, y)       # two yarns with one hex: the first one's knots
+        for c in project.colors:
+            if c.hex in by_hex:
+                project.assign(c.hex, by_hex[c.hex], self.palette_name, self.brands)
         project.suggest(self.yarns, self.palette_name, self.brands, self.weight)
         if self.save_project(project):
             self.show_project(project)

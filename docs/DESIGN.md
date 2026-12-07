@@ -244,6 +244,47 @@ A `.latchwork` file is readable JSON:
   (many programs leave that byte empty). The project stores a BMP as PNG: same pixels, smaller
   file. Headers asking for more than 4 million pixels are treated as damaged.
 
+## Photos to yarn pictures (`photo.py`, `photo_window.py`)
+
+File > New project from a photo turns a photo into pixel art in yarn colors, which then
+becomes an ordinary project. Leftsource does the same; its results scattered red, orange and
+blue knots over a beige dog, so this uses the yarn matching's distance throughout instead.
+
+- **Loading** (`photos.rug_photo`): PNG and GIF only, read by Tk (fast, in C) and shrunk by
+  whole steps to at most 1000 px before Python reads the pixels (a 12 MP photo takes about
+  0.6 s). Tk holds the whole photo while shrinking (4 bytes a pixel), so photos over 50
+  megapixels are refused from their header before loading. Tk ignores PNG gamma notes, like
+  `pixelart`. A JPEG named .png is caught by its first bytes.
+- **Shrinking** to the rug's width: each knot is the average of the pixels it covers, in
+  linear light, then L\*a\*b\*. The height keeps the photo's shape. Never enlarged.
+- **Picking yarns** (at most "Maximum colors", from the active yarns minus excluded brands and
+  yarns): the set with the lowest total distance from every knot to its nearest chosen yarn,
+  distance being `match_order`'s ΔL² + weight² × Δab². Chosen one at a time (the yarn that
+  lowers the total most), then improved by swapping a chosen yarn for an unused one while that
+  helps: one at a time alone settles on compromises (a gray between red and blue) that make
+  the real colors look not worth adding. For speed the knots are first merged on an L\*a\*b\*
+  grid (3 units, widened ×1.5 until at most 600 groups; a photo's grain makes nearly every
+  knot different), and only yarns among the 3 nearest to some group are considered. 0.1–0.4 s.
+  Fewer yarns available than the maximum: all of them.
+- **Filling the knots:** None = each knot's nearest picked yarn. Floyd–Steinberg = rows in
+  alternating directions, 7/3/5/1 sixteenths of the error to the right and the row below.
+  Riemersma = along a Hilbert curve, each knot getting a weighted share of the last 16 knots'
+  errors (oldest 1/16 of newest); the error kept is the knot's own (photo − yarn), not what it
+  was handed, or it builds up and smears. Errors are carried in L\*a\*b\* and knots are
+  matched with the same distance. **Strength** scales the error passed on (0 = None): full
+  strength scatters single knots everywhere, slow to hook; 50% keeps the shading with far less
+  confetti. Defaults (90 wide, 16 colors, Floyd–Steinberg 50%) are a starting point from one
+  photo; the dialog remembers the last ones used (`photo_project` in the settings, with the
+  excluded brands; excluded yarns are per photo).
+- **The window:** the photo (scaled smoothly) next to the yarn preview (whole knots, never
+  blurred), redrawn 250 ms after the last change; picks are cached per width, maximum and
+  exclusions, so moving Strength only re-dithers.
+- **Start project** embeds the yarn picture (one pixel per knot, PNG) as the project's image
+  and **assigns** every color to its picked yarn (less work than confirming each, and
+  un-assigning leaves the usual suggestion). Holes per inch go into the project's canvas
+  settings; no carry-over step, since a photo's colors never repeat an earlier rug's hexes.
+  **Save image** writes the same picture, suggesting a lower-case, hyphenated name.
+
 ## Planning (`plan.py`)
 
 - Only **assigned** colors are counted. Colors sharing a yarn are added up before rounding.
@@ -338,7 +379,7 @@ JSON, one cell per knot, safely escaped.
 list, the last project (reopened at start), the recent projects (File > Open recent: the last
 8 opened or created, most recent first; a missing one offers to come off the list instead of
 being dropped silently, since it may be on a drive that isn't connected), the color weight,
-canvas defaults for new projects, and window sizes and places (`windows`: the main window,
+canvas defaults for new projects, the photo window's last settings (`photo_project`), and window sizes and places (`windows`: the main window,
 maximized or not, the palette manager and the larger view), and the palette manager's
 table sort (`palette_sort`: `[column, descending]`, or absent/null for the palette's own
 order, lightest first; headings work like the project tables', L's first click darkest

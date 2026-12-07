@@ -11,6 +11,8 @@ and export a pattern you can read on your phone while hooking.
 - **Matches colors to yarn.** Pick an image color and Latchwork shows it side by side with the
   best-matching yarn from your palette, ranked by lightness first and color second. Step
   through the alternatives with the keyboard and assign the one you like.
+- **Turns photos into rugs too.** Shrinks a photo to the size you choose in the yarns that fit
+  it best, plain or dithered, with a strength setting so it stays easy to hook.
 - **Plans the rug.** Packs (for pre-cut yarn) or pieces to cut per yarn, finished size, and
   how much canvas to cut including the folded borders.
 - **Exports a pattern.** One self-contained HTML file: pinch-zoom grid with symbols, a legend,
@@ -78,6 +80,15 @@ first and tells you what's missing.
    copy of the art (same size) and assigns every color that matches a yarn exactly.
 
    <img src="docs/images/carry-over.png" alt="Carrying assignments over from earlier rugs" width="60%">
+
+   Starting from a photo instead? **File → New project from a photo** (PNG or GIF) shrinks it to
+   the width you choose and picks up to *Maximum colors* yarns that cover it best, matched the
+   same way as everything else (lightness first). *Dither* mixes neighboring knots to fake
+   shades you have no yarn for; lower *Strength* means fewer scattered single knots. Exclude
+   yarns or whole brands you don't want, then **Start project** opens it with every color
+   already assigned.
+
+   ![New project from a photo: the photo next to its yarn preview, with the yarns it picked](docs/images/photo-project.png)
 2. **Colors tab:** click a color in the list (or in the image) to make it the target.
 3. The main view shows the target next to its best yarn match. Use **N** / **B** to walk down
    and up the match ranking, **← →** (or the mouse wheel over the yarn strip) to step through
