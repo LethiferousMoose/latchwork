@@ -28,6 +28,8 @@ tidied so others can use it too. Keep it simple.
 - `settings/`: per-user settings (git-ignored).
 - `tests/`: `python -m unittest discover -s tests` (adds `src/` to the path).
 - `tools/export_palette.py`: the GIMP 2.10 script that exported the original palette.
+- `tools/export_reference.py`: writes known results of the color math and matching to JSON
+  for the web version's tests. Re-run it there when the math or the palette changes.
 - `tools/build.py` + `.github/workflows/`: PyInstaller builds (a build tool, not an app
   dependency), CI, and the Release workflow. The git tag is the version (`version.py`); I start
   releases from GitHub, so never create or push tags.
