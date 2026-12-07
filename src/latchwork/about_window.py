@@ -25,7 +25,7 @@ class AboutDialog(tk.Toplevel):
                  anchor="w").pack(fill="x")
         tk.Label(self, text=build(), font=SMALL_FONT, fg="#555", bg=BG,
                  anchor="w").pack(fill="x")
-        tk.Label(self, text="Latch-hook rug planning from pixel art.", font=UI_FONT, bg=BG,
+        tk.Label(self, text="Latch-hook rug planning from pixel art and photos.", font=UI_FONT, bg=BG,
                  anchor="w").pack(fill="x", pady=(10, 0))
 
         grid = tk.Frame(self, bg=BG)
