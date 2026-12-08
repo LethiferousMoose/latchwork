@@ -32,6 +32,8 @@ tidied so others can use it too. Keep it simple.
   for the web version's tests. Re-run it there when the math or the palette changes.
   `tools/export_project_reference.py` does the same for projects (reading, assigning, carry
   over, saving); re-run it when `project.py` or the palette changes.
+  `tools/export_image_reference.py` does it for image reading (PNG, GIF via Tk, BMP); re-run
+  it when `pixelart.py` changes.
 - `tools/build.py` + `.github/workflows/`: PyInstaller builds (a build tool, not an app
   dependency), CI, and the Release workflow. The git tag is the version (`version.py`); I start
   releases from GitHub, so never create or push tags.
